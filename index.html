@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkedIn Creator OS — Post Lab, 1080x1350 PDF Carousel Studio &amp; Export Analyzer</title>
+<style>
+  :root {
+    --bg: #070d19;
+    --surface: #0f172a;
+    --surface-2: #16213a;
+    --border: #263554;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --li-blue: #0a66c2;
+    --cyan: #38bdf8;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background: radial-gradient(circle at top right, #0d2147 0%, var(--bg) 52%);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  .wrap { max-width: 1300px; margin: 0 auto; padding: 24px 18px 64px; }
+  header {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px;
+    border-bottom: 1px solid var(--border); padding-bottom: 18px; margin-bottom: 20px;
+  }
+  .pill-top {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase;
+    padding: 4px 10px; border-radius: 999px; background: rgba(10,102,194,.24);
+    border: 1px solid var(--cyan); color: #bae6fd; margin-bottom: 8px;
+  }
+  h1 {
+    font-size: clamp(1.5rem, 3vw, 2.15rem); font-weight: 800;
+    background: linear-gradient(90deg, #fff, var(--cyan), #60a5fa);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .sub { color: var(--muted); font-size: 0.9rem; max-width: 760px; margin-top: 4px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: var(--cyan); }
+  .btn-primary { background: linear-gradient(90deg, var(--li-blue), #2563eb); border-color: transparent; color: #fff; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .tab-btn {
+    padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--muted); font-weight: 600; font-size: 0.84rem; cursor: pointer;
+  }
+  .tab-btn.active { background: rgba(10,102,194,.28); color: #fff; border-color: var(--cyan); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+  .cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { font-size: 1.05rem; margin-bottom: 10px; color: #fff; }
+  label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+  input, select, textarea {
+    width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; font-size: 0.86rem; font-family: inherit; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+
+  .score-ring {
+    display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px;
+    border-radius: 12px; background: var(--bg); border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .score-num { font-size: 1.7rem; font-weight: 800; color: var(--cyan); }
+  .tag { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 600; margin: 2px; }
+  .tag-ok { background: rgba(34,197,94,.16); color: #86efac; border: 1px solid rgba(34,197,94,.35); }
+  .tag-bad { background: rgba(239,68,68,.16); color: #fca5a5; border: 1px solid rgba(239,68,68,.35); }
+  .tag-warn { background: rgba(245,158,11,.16); color: #fde047; border: 1px solid rgba(245,158,11,.35); }
+
+  /* Realistic LinkedIn Feed Card Preview */
+  .li-preview {
+    background: #ffffff; color: #191919; border-radius: 12px; padding: 16px;
+    border: 1px solid #d1d5db; transition: max-width .2s ease; margin: 0 auto;
+  }
+  .li-preview.mobile { max-width: 350px; }
+  .li-head { display: flex; gap: 10px; align-items: center; margin-bottom: 10px; }
+  .li-avatar {
+    width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, #0a66c2, #38bdf8);
+    color: #fff; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  }
+  .li-name { font-weight: 700; font-size: 0.92rem; color: #111827; }
+  .li-role { font-size: 0.75rem; color: #6b7280; }
+  .li-body { font-size: 0.88rem; white-space: pre-wrap; word-break: break-word; line-height: 1.45; }
+  .li-seemore { color: #6b7280; font-weight: 600; cursor: pointer; }
+
+  .carousel-grid { display: flex; gap: 14px; overflow-x: auto; padding: 8px 2px 14px; }
+  .slide-thumb {
+    border-radius: 10px; border: 1px solid var(--border); width: 220px; height: 275px; flex: 0 0 auto;
+    background: #050811; box-shadow: 0 10px 25px rgba(0,0,0,.4);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { font-size: 0.72rem; text-transform: uppercase; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <span class="pill-top">100% ToS-Safe • Zero Scraping • Zero Account Ban Risk</span>
+      <h1>LinkedIn Creator OS &amp; Career Suite</h1>
+      <p class="sub">Fix what actually hurts LinkedIn reach in 2026: inspect your mobile "...see more" fold, strip AI slop, build real 1080x1350 PDF carousels in-browser, audit Recruiter JD keywords, and mine your own official LinkedIn Data Export privately.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn" href="https://github.com/hemant2ai/LinkedIn-Creator-OS" target="_blank">GitHub Repo</a>
+      <button class="btn btn-primary" id="btn-load-sample-post">Load High-Signal Example</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="post">1. Post Lab &amp; Fold Preview</button>
+    <button class="tab-btn" data-tab="carousel">2. 1080x1350 PDF Carousel Studio</button>
+    <button class="tab-btn" data-tab="seo">3. Profile SEO &amp; JD Match</button>
+    <button class="tab-btn" data-tab="export">4. Data Export Analyzer (Private)</button>
+    <button class="tab-btn" data-tab="crm">5. Warm CRM &amp; Hook Bank</button>
+  </nav>
+
+  <!-- TAB 1: POST LAB -->
+  <section id="tab-post" class="panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Write / Format Your LinkedIn Draft (Supports **bold**, *italic*, - bullets)</h2>
+        <textarea id="p-draft" rows="11">We replaced a $49/mo LinkedIn SaaS tool with 100% private open-source code in 1 weekend.
+
+Here is why most creator drafts fail in the first 3 seconds:
+- Line 1 runs past 140 chars and gets cut off before "...see more" on mobile
+- Generic AI phrases trigger audience scroll-past
+- Putting external links in the post body suppresses reach
+
+Swipe the checklist below and put your repo link in the comments instead.
+
+#opensource #devtools #linkedincreators #buildinpublic</textarea>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btn-copy-unicode">Copy Styled Unicode Post</button>
+          <select id="p-device" style="width:auto">
+            <option value="mobile">Preview: Mobile Fold (~140 chars)</option>
+            <option value="desktop">Preview: Desktop Fold (~210 chars)</option>
+          </select>
+        </div>
+        <div style="margin-top:14px">
+          <div class="score-ring">
+            <div class="score-num" id="p-score">-</div>
+            <div>
+              <strong>Dwell-Time &amp; Anti-Slop Score</strong>
+              <div id="p-badges" style="margin-top:4px"></div>
+            </div>
+          </div>
+          <div id="p-tips" style="font-size:0.84rem;color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Feed Fold Preview ("See More" Simulator)</h2>
+        <div class="li-preview mobile" id="li-card">
+          <div class="li-head">
+            <div class="li-avatar">H</div>
+            <div>
+              <div class="li-name">Hemant | Open-Source Builder</div>
+              <div class="li-role">AI Agents • Video &amp; Career Automation • 1m</div>
+            </div>
+          </div>
+          <div class="li-body" id="li-body-preview"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: 1080x1350 PDF CAROUSEL STUDIO -->
+  <section id="tab-carousel" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Slide Script (`---` separates slides; Line 1 = Slide Title)</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+          <div>
+            <label>Visual Theme</label>
+            <select id="c-theme">
+              <option value="midnight">Midnight LinkedIn Dark</option>
+              <option value="editorial">Editorial Light Paper</option>
+              <option value="executive">Executive Cobalt Blue</option>
+              <option value="obsidian">Obsidian Gold</option>
+            </select>
+          </div>
+          <div>
+            <label>Footer Branding Handle</label>
+            <input id="c-author" value="@hemant2ai • github.com/hemant2ai">
+          </div>
+        </div>
+        <textarea id="c-slides-input" rows="12"># Stop Paying $49/mo for LinkedIn Tools
+Here are 4 free workflows you can run locally with zero ban risk:
+---
+1. Fix Your Mobile Fold Hook
+- Keep Line 1 under 110 characters
+- Lead with proof, numbers, or a teardown
+- Cut AI slop phrases immediately
+---
+2. Export Crisp 1080x1350 Carousels
+- Document posts drive highest feed dwell time
+- Use 1 idea per slide & clean bullet spacing
+- Export directly from browser to PDF
+---
+3. Audit Your Official LinkedIn Archive
+- Download Connections.csv in Settings
+- Find forgotten VPs, Founders & Recruiters
+- Re-engage warmly instead of using risky bots
+---
+Save This Checklist
+Try the free open-source toolkit:
+github.com/hemant2ai/LinkedIn-Creator-OS</textarea>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btn-download-pdf">Download 1080x1350 PDF Carousel</button>
+          <button class="btn" id="btn-render-slides">Refresh Slide Preview</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Live Multi-Slide 4:5 Preview (<span id="c-count">5</span> slides ready)</h2>
+        <div class="carousel-grid" id="c-preview-strip"></div>
+        <p class="sub" style="font-size:0.78rem">Each slide renders cleanly at exact 1080x1350px and exports into a valid multi-page LinkedIn Document PDF directly in your browser.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: PROFILE SEO & JD MATCH -->
+  <section id="tab-seo" class="panel">
+    <div class="grid-2">
+      <div class="card">
+        <h2>Headline, About &amp; Target Job Description</h2>
+        <label>Current LinkedIn Headline (<span id="s-hl-len">0</span>/220 chars)</label>
+        <input id="s-headline" value="AI Automation Engineer | Python, FFmpeg & Agentic Workflows | Built Open-Source Career & Video Toolkits">
+        <label style="margin-top:10px">About Summary Snippet</label>
+        <textarea id="s-about" rows="4">I build production Python CLI tools, automated GitHub Actions pipelines, and lightweight web dashboards serving developers and job seekers. Shipped 9 open-source tools covering career transitions, remote job radars, and FFmpeg video workflows.</textarea>
+        <label style="margin-top:10px">Paste Target Job Description (Recruiter Search Keywords)</label>
+        <textarea id="s-jd" rows="6">Looking for a Senior Python Automation & AI Engineer to build LLM agent workflows, TypeScript web dashboards, CI/CD GitHub Actions pipelines, REST APIs, and scalable data processing tools. Experience with Docker, FastAPI, prompt engineering, and analytics tracking is a plus.</textarea>
+        <button class="btn btn-primary" style="margin-top:12px" id="btn-audit-seo">Run Recruiter Keyword Audit</button>
+      </div>
+
+      <div class="card">
+        <h2>Recruiter Boolean Match Report</h2>
+        <div class="score-ring">
+          <div class="score-num" id="s-match-pct">-</div>
+          <div><strong>JD Keyword Alignment</strong><div class="small-sub" id="s-proof-flag"></div></div>
+        </div>
+        <label>Matched Keywords</label>
+        <div id="s-matched" style="margin-bottom:12px"></div>
+        <label>Missing High-Signal Keywords (Add to Headline / Skills / About)</label>
+        <div id="s-missing" style="margin-bottom:12px"></div>
+        <label>Actionable Fixes</label>
+        <ul id="s-recs" style="padding-left:18px;font-size:0.84rem;color:var(--muted)"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: PRIVATE EXPORT ANALYZER -->
+  <section id="tab-export" class="panel">
+    <div class="card">
+      <h2>100% Private LinkedIn Data Export Analyzer (Files Never Leave Your Browser)</h2>
+      <p class="sub" style="margin-bottom:12px">In LinkedIn: <strong>Settings &amp; Privacy -&gt; Data Privacy -&gt; Get a copy of your data</strong> -> upload <code>Connections.csv</code> and/or <code>Shares.csv</code> below, or test with the bundled sample archive.</p>
+      <div class="cards-3">
+        <div><label>Upload Connections.csv</label><input type="file" id="ex-conn-file" accept=".csv"></div>
+        <div><label>Upload Shares.csv (Optional)</label><input type="file" id="ex-shares-file" accept=".csv"></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn btn-primary" id="btn-load-demo-export">Load Sample LinkedIn Archive</button></div>
+      </div>
+    </div>
+
+    <div class="cards-3" id="ex-summary-cards"></div>
+    <div class="card" style="margin-top:14px">
+      <h2>High-Priority Warm Network Contacts (Founders, VPs, Managers, Recruiters)</h2>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Name</th><th>Position</th><th>Company</th><th>Tier</th><th>Connected On</th></tr></thead>
+          <tbody id="ex-contacts-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 5: WARM CRM & HOOK TEMPLATES -->
+  <section id="tab-crm" class="panel">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+        <h2>Comment-First Warm Networking CRM (`data/outreach_crm.csv`)</h2>
+        <button class="btn" id="btn-export-crm-csv">Download CRM CSV</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>ID</th><th>Contact</th><th>Role &amp; Company</th><th>Pillar</th><th>Stage</th><th>Next Follow-Up</th><th>Notes</th></tr></thead>
+          <tbody id="crm-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Tested Non-Cringe Hooks &amp; Warm DM Templates</h2>
+      <div id="hooks-grid" class="cards-3"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const AI_SLOP = ["in today's fast-paced world","delve into","game-changer","game changer","unlock your potential","testament to","tapestry","moreover,","in conclusion","elevate your","harness the power","revolutionize"];
+const STOPWORDS = new Set(["a","an","and","are","as","at","be","but","by","for","from","has","have","in","is","it","its","of","on","or","that","the","this","to","was","were","will","with","we","you","your","our","they","their","about","role","team","work","years","experience","strong","ability","using","build","building","looking","candidate","should","must","plus","good","great","including","across","within","skills","knowledge"]);
+
+function mapUnicode(str, bold, italic) {
+  let out = "";
+  for (const ch of str) {
+    const c = ch.charCodeAt(0);
+    if (bold && !italic) {
+      if (c >= 65 && c <= 90) out += String.fromCodePoint(0x1D5D4 + c - 65);
+      else if (c >= 97 && c <= 122) out += String.fromCodePoint(0x1D5EE + c - 97);
+      else if (c >= 48 && c <= 57) out += String.fromCodePoint(0x1D7EC + c - 48);
+      else out += ch;
+    } else if (italic && !bold) {
+      if (c >= 65 && c <= 90) out += String.fromCodePoint(0x1D608 + c - 65);
+      else if (c >= 97 && c <= 122) out += String.fromCodePoint(0x1D622 + c - 97);
+      else out += ch;
+    } else out += ch;
+  }
+  return out;
+}
+
+function toLinkedInUnicode(raw) {
+  return raw
+    .split("\n").map(l => l.replace(/^\s*[-*]\s+/, "• ")).join("\n")
+    .replace(/\*\*([^*]+)\*\*/g, (_, g) => mapUnicode(g, true, false))
+    .replace(/\*([^*]+)\*/g, (_, g) => mapUnicode(g, false, true));
+}
+
+function updatePostLab() {
+  const raw = document.getElementById("p-draft").value;
+  const styled = toLinkedInUnicode(raw);
+  const device = document.getElementById("p-device").value;
+  const limit = device === "mobile" ? 140 : 210;
+  document.getElementById("li-card").classList.toggle("mobile", device === "mobile");
+
+  let expanded = false;
+  const bodyEl = document.getElementById("li-body-preview");
+  const renderBody = () => {
+    if (expanded || styled.length <= limit) {
+      bodyEl.textContent = styled;
+    } else {
+      bodyEl.innerHTML = `${styled.slice(0, limit).replace(/</g,"&lt;")}... <span class="li-seemore">see more</span>`;
+      bodyEl.querySelector(".li-seemore").onclick = () => { expanded = true; renderBody(); };
+    }
+  };
+  renderBody();
+
+  const lower = raw.toLowerCase();
+  const lines = raw.split("\n").map(l => l.trim()).filter(Boolean);
+  const slopHits = AI_SLOP.filter(p => lower.includes(p));
+  const hasBait = /comment\s+['"`]?[a-z0-9_-]{2,}['"`]?\s+(below|to get|for)|like if you agree/i.test(lower);
+  const hasLink = /https?:\/\/\S+/i.test(raw);
+  const hasNums = /\b\d+[%xXkKmM$]?\b/.test(raw);
+  const tags = raw.match(/#[A-Za-z0-9_]+/g) || [];
+
+  let score = 72;
+  const tips = [];
+  if (lines[0] && lines[0].length <= 110) score += 8;
+  else { score -= 8; tips.push("Shorten Line 1 under 110 chars so the hook is visible above '...see more'."); }
+  if (hasNums) score += 8; else tips.push("Add specific proof numbers (e.g. cost, percentage, sample size).");
+  if (lines.length >= 3 && raw.length / Math.max(1, lines.length) <= 95) score += 8;
+  if (slopHits.length) { score -= Math.min(25, slopHits.length * 10); tips.push(`Remove AI slop: ${slopHits.join(", ")}`); }
+  if (hasBait) { score -= 15; tips.push("Remove engagement-bait ('Comment XYZ below')."); }
+  if (hasLink) { score -= 8; tips.push("Move URLs out of post body into first comment."); }
+  if (tags.length > 5) { score -= 8; tips.push(`Keep hashtags <= 5 (currently ${tags.length}).`); }
+  score = Math.max(0, Math.min(100, score));
+
+  document.getElementById("p-score").textContent = `${score}/100`;
+  document.getElementById("p-badges").innerHTML = [
+    slopHits.length ? `<span class="tag tag-bad">${slopHits.length} AI Slop Hit</span>` : `<span class="tag tag-ok">Zero AI Slop</span>`,
+    hasLink ? `<span class="tag tag-warn">Body URL Penalty</span>` : `<span class="tag tag-ok">Clean Body (No Link)</span>`,
+    hasBait ? `<span class="tag tag-bad">Engagement Bait</span>` : `<span class="tag tag-ok">Natural CTA</span>`,
+  ].join(" ");
+  document.getElementById("p-tips").innerHTML = (tips.length ? tips : ["Clean structure, zero AI slop, strong mobile fold!"]).map(t => `• ${t}`).join("<br>");
+}
+
+// Carousel 1080x1350 Canvas Renderer + Pure JS Multi-Page Binary PDF Export
+const THEMES = {
+  midnight: { bg: "#0a101f", card: "#111b33", accent: "#0a66c2", text: "#f8fafc", muted: "#94a3b8" },
+  editorial: { bg: "#f4f1ea", card: "#ffffff", accent: "#0f172a", text: "#111827", muted: "#475569" },
+  executive: { bg: "#0c2344", card: "#12315e", accent: "#38bdf8", text: "#f8fafc", muted: "#cbd5e1" },
+  obsidian: { bg: "#0c0c0e", card: "#18181b", accent: "#fbbf24", text: "#fafafa", muted: "#a1a1aa" },
+};
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = text.split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = "";
+  for (const w of words) {
+    const test = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && cur) { lines.push(cur); cur = w; }
+    else cur = test;
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+
+function renderSlidesToCanvases() {
+  const raw = document.getElementById("c-slides-input").value;
+  const blocks = raw.split(/\n---\n/).map(b => b.trim()).filter(Boolean);
+  const theme = THEMES[document.getElementById("c-theme").value] || THEMES.midnight;
+  const author = document.getElementById("c-author").value.trim() || "@hemant2ai";
+
+  document.getElementById("c-count").textContent = blocks.length;
+  const strip = document.getElementById("c-preview-strip");
+  strip.innerHTML = "";
+  const canvases = [];
+
+  blocks.forEach((blk, idx) => {
+    const lines = blk.split("\n").map(l => l.trim()).filter(Boolean);
+    const title = (lines[0] || `Slide ${idx + 1}`).replace(/^#+\s*/, "");
+    const bodyLines = lines.slice(1);
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1350;
+    canvas.className = "slide-thumb";
+    const ctx = canvas.getContext("2d");
+
+    ctx.fillStyle = theme.bg;
+    ctx.fillRect(0, 0, 1080, 1350);
+    ctx.fillStyle = theme.card;
+    ctx.fillRect(56, 72, 968, 1206);
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(56, 72, 968, 22);
+
+    ctx.fillStyle = theme.accent;
+    ctx.font = "bold 28px Inter, Arial, sans-serif";
+    ctx.fillText(`SLIDE ${String(idx + 1).padStart(2, "0")} / ${String(blocks.length).padStart(2, "0")}`, 108, 165);
+
+    ctx.fillStyle = theme.text;
+    ctx.font = "800 58px Inter, Arial, sans-serif";
+    let y = 265;
+    for (const tl of wrapCanvasText(ctx, title, 860)) {
+      ctx.fillText(tl, 108, y);
+      y += 72;
+    }
+
+    y += 45;
+    ctx.fillStyle = theme.muted;
+    ctx.font = "500 34px Inter, Arial, sans-serif";
+    for (const para of bodyLines) {
+      for (const bl of wrapCanvasText(ctx, para, 860)) {
+        if (y > 1140) break;
+        ctx.fillText(bl, 108, y);
+        y += 50;
+      }
+      y += 16;
+    }
+
+    ctx.fillStyle = theme.accent;
+    ctx.fillRect(108, 1185, 864, 3);
+    ctx.fillStyle = theme.muted;
+    ctx.font = "600 26px Inter, Arial, sans-serif";
+    ctx.fillText(author, 108, 1236);
+    ctx.fillStyle = theme.accent;
+    ctx.fillText(idx === blocks.length - 1 ? "Save & Follow ->" : "Swipe ->", 790, 1236);
+
+    strip.appendChild(canvas);
+    canvases.push(canvas);
+  });
+  return canvases;
+}
+
+function canvasesToPdfBlob(canvases) {
+  const pageW = 540, pageH = 675;
+  const enc = new TextEncoder();
+  const chunks = [];
+  let offset = 0;
+  const pushBytes = (bytes) => { chunks.push(bytes); offset += bytes.length; };
+  const pushStr = (s) => pushBytes(enc.encode(s));
+
+  pushStr("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  const totalObjs = 2 + canvases.length * 3;
+  const offsets = new Array(totalObjs + 1).fill(0);
+  const pageIds = [];
+
+  // Placeholder slots 1 (Catalog) & 2 (Pages) -> write sequentially after reserving? No, write Page objects starting at 3!
+  // Simple ordering: write objects 3..totalObjs first? Better: accumulate raw object byte arrays indexed by id!
+  const objBytes = new Array(totalObjs + 1);
+
+  for (let i = 0; i < canvases.length; i++) {
+    const imgId = 3 + i * 3;
+    const contId = imgId + 1;
+    const pageId = imgId + 2;
+    pageIds.push(pageId);
+
+    const dataUrl = canvases[i].toDataURL("image/jpeg", 0.92);
+    const b64 = dataUrl.split(",")[1];
+    const binStr = atob(b64);
+    const jpg = new Uint8Array(binStr.length);
+    for (let k = 0; k < binStr.length; k++) jpg[k] = binStr.charCodeAt(k);
+
+    const imgHdr = enc.encode(`${imgId} 0 obj\n<< /Type /XObject /Subtype /Image /Width 1080 /Height 1350 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`);
+    const imgFtr = enc.encode("\nendstream\nendobj\n");
+    const fullImg = new Uint8Array(imgHdr.length + jpg.length + imgFtr.length);
+    fullImg.set(imgHdr, 0); fullImg.set(jpg, imgHdr.length); fullImg.set(imgFtr, imgHdr.length + jpg.length);
+    objBytes[imgId] = fullImg;
+
+    const drawCmd = `q ${pageW} 0 0 ${pageH} 0 0 cm /Im${i} Do Q`;
+    objBytes[contId] = enc.encode(`${contId} 0 obj\n<< /Length ${drawCmd.length} >>\nstream\n${drawCmd}\nendstream\nendobj\n`);
+    objBytes[pageId] = enc.encode(`${pageId} 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageW} ${pageH}] /Resources << /XObject << /Im${i} ${imgId} 0 R >> >> /Contents ${contId} 0 R >>\nendobj\n`);
+  }
+
+  objBytes[1] = enc.encode("1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n");
+  objBytes[2] = enc.encode(`2 0 obj\n<< /Type /Pages /Kids [${pageIds.map(id => `${id} 0 R`).join(" ")}] /Count ${pageIds.length} >>\nendobj\n`);
+
+  for (let id = 1; id <= totalObjs; id++) {
+    offsets[id] = offset;
+    pushBytes(objBytes[id]);
+  }
+  const xrefPos = offset;
+  pushStr(`xref\n0 ${totalObjs + 1}\n0000000000 65535 f \n`);
+  for (let id = 1; id <= totalObjs; id++) pushStr(`${String(offsets[id]).padStart(10, "0")} 00000 n \n`);
+  pushStr(`trailer\n<< /Size ${totalObjs + 1} /Root 1 0 R >>\nstartxref\n${xrefPos}\n%%EOF\n`);
+
+  return new Blob(chunks, { type: "application/pdf" });
+}
+
+// Profile SEO Auditor
+function runSeoAudit() {
+  const hl = document.getElementById("s-headline").value.trim();
+  const about = document.getElementById("s-about").value.trim();
+  const jd = document.getElementById("s-jd").value.trim();
+  document.getElementById("s-hl-len").textContent = hl.length;
+
+  const tokens = (jd.toLowerCase().match(/[a-z][a-z0-9+#.-]{1,}/g) || []).map(t => t.replace(/^[.-]+|[.-]+$/g, "")).filter(t => t.length >= 2 && !STOPWORDS.has(t));
+  const freq = {};
+  tokens.forEach(t => freq[t] = (freq[t] || 0) + 1);
+  const topKw = Object.entries(freq).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0, 22).map(x => x[0]);
+
+  const prof = `${hl}\n${about}`.toLowerCase();
+  const matched = topKw.filter(k => prof.includes(k));
+  const missing = topKw.filter(k => !prof.includes(k));
+  const pct = Math.round((matched.length / Math.max(1, topKw.length)) * 100);
+  const hasMetrics = /\b\d+[%xXkKmM+]?\b/.test(prof);
+
+  document.getElementById("s-match-pct").textContent = `${pct}%`;
+  document.getElementById("s-proof-flag").textContent = hasMetrics ? "Quantified metrics detected" : "Add numbers/metrics in About";
+  document.getElementById("s-matched").innerHTML = matched.map(k => `<span class="tag tag-ok">${k}</span>`).join("");
+  document.getElementById("s-missing").innerHTML = missing.map(k => `<span class="tag tag-bad">${k}</span>`).join("");
+
+  const recs = [];
+  if (hl.length < 70) recs.push(`Expand headline (${hl.length}/220 chars) with Role | Stack | Proof.`);
+  if (!hl.includes("|")) recs.push("Add '|' separators in your Headline for faster recruiter scanning.");
+  if (missing.length) recs.push(`Add missing target keywords to Headline & Skills: ${missing.slice(0, 7).join(", ")}.`);
+  if (!recs.length) recs.push("Strong keyword alignment and quantified proof.");
+  document.getElementById("s-recs").innerHTML = recs.map(r => `<li>${r}</li>`).join("");
+}
+
+// Private Data Export Parser (skips LinkedIn's top Notes rows cleanly)
+function parseCsvSkipNotes(raw, requiredHeader) {
+  const lines = raw.split(/\r?\n/);
+  const idx = lines.findIndex((l, i) => i < 10 && l.toLowerCase().includes(requiredHeader.toLowerCase()));
+  const slice = lines.slice(Math.max(0, idx)).filter(l => l.trim());
+  if (slice.length < 2) return [];
+  const parseLine = (row) => {
+    const res = []; let cur = "", q = false;
+    for (let i = 0; i < row.length; i++) {
+      const ch = row[i];
+      if (ch === '"') q = !q;
+      else if (ch === "," && !q) { res.push(cur.trim()); cur = ""; }
+      else cur += ch;
+    }
+    res.push(cur.trim());
+    return res;
+  };
+  const hdrs = parseLine(slice[0]);
+  return slice.slice(1).map(l => {
+    const cols = parseLine(l);
+    const obj = {};
+    hdrs.forEach((h, j) => obj[h] = cols[j] || "");
+    return obj;
+  });
+}
+
+function classifyTier(pos) {
+  const p = (pos || "").toLowerCase();
+  if (/founder|ceo|cto|cpo|chief/.test(p)) return "Founder / Executive";
+  if (/vp|vice president|director|head of/.test(p)) return "VP / Director";
+  if (/recruiter|talent|hiring/.test(p)) return "Recruiter / Talent";
+  if (/manager|lead|principal|staff/.test(p)) return "Manager / Staff";
+  return "Builder / IC";
+}
+
+function renderExportInsights(conns, shares) {
+  const tiers = {};
+  const priority = [];
+  conns.forEach(c => {
+    const tier = classifyTier(c["Position"]);
+    tiers[tier] = (tiers[tier] || 0) + 1;
+    if (tier !== "Builder / IC") {
+      priority.push({
+        name: `${c["First Name"] || ""} ${c["Last Name"] || ""}`.trim(),
+        pos: c["Position"] || "",
+        comp: c["Company"] || "",
+        tier,
+        date: c["Connected On"] || "",
+      });
+    }
+  });
+  const topTiers = Object.entries(tiers).map(([k, v]) => `${k}: ${v}`).join(" • ");
+  document.getElementById("ex-summary-cards").innerHTML = `
+    <div class="card"><div class="small-sub">Connections Parsed</div><div class="score-num">${conns.length}</div></div>
+    <div class="card"><div class="small-sub">Decision Makers &amp; Recruiters</div><div class="score-num">${priority.length}</div><div style="font-size:0.75rem;color:var(--muted)">${topTiers}</div></div>
+    <div class="card"><div class="small-sub">Archived Posts Parsed</div><div class="score-num">${shares.length}</div></div>`;
+
+  document.getElementById("ex-contacts-body").innerHTML = priority.slice(0, 30).map(p =>
+    `<tr><td><strong>${p.name}</strong></td><td>${p.pos}</td><td>${p.comp}</td><td><span class="tag tag-ok">${p.tier}</span></td><td>${p.date}</td></tr>`
+  ).join("");
+}
+
+// Events & Init
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+  };
+});
+
+document.getElementById("p-draft").oninput = updatePostLab;
+document.getElementById("p-device").onchange = updatePostLab;
+document.getElementById("btn-copy-unicode").onclick = () => {
+  navigator.clipboard.writeText(toLinkedInUnicode(document.getElementById("p-draft").value));
+  document.getElementById("btn-copy-unicode").textContent = "Copied Styled Text!";
+  setTimeout(() => document.getElementById("btn-copy-unicode").textContent = "Copy Styled Unicode Post", 1300);
+};
+document.getElementById("btn-load-sample-post").onclick = () => {
+  document.getElementById("p-draft").value = "**We audited 40 engineering profiles rejected in recruiter filters.**\n\nAlmost every single one hid measurable proof below Line 4.\n- Put **Role | Core Stack | Outcome** inside your 220-char Headline\n- Replace AI-slop buzzwords with verifiable shipped links\n\nSave Slide 3 in our free LinkedIn Creator OS repo before your next post.";
+  updatePostLab();
+};
+
+document.getElementById("btn-render-slides").onclick = renderSlidesToCanvases;
+["c-theme", "c-author", "c-slides-input"].forEach(id => document.getElementById(id).oninput = renderSlidesToCanvases);
+document.getElementById("btn-download-pdf").onclick = () => {
+  const canvases = renderSlidesToCanvases();
+  const blob = canvasesToPdfBlob(canvases);
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "linkedin_carousel_1080x1350.pdf";
+  a.click();
+};
+
+document.getElementById("btn-audit-seo").onclick = runSeoAudit;
+["s-headline", "s-about", "s-jd"].forEach(id => document.getElementById(id).oninput = runSeoAudit);
+
+let loadedConns = [], loadedShares = [];
+document.getElementById("ex-conn-file").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { loadedConns = parseCsvSkipNotes(r.result, "First Name"); renderExportInsights(loadedConns, loadedShares); };
+  r.readAsText(f);
+};
+document.getElementById("ex-shares-file").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { loadedShares = parseCsvSkipNotes(r.result, "ShareCommentary"); renderExportInsights(loadedConns, loadedShares); };
+  r.readAsText(f);
+};
+
+document.getElementById("btn-load-demo-export").onclick = async () => {
+  const [cTxt, sTxt] = await Promise.all([
+    fetch("data/sample_connections.csv").then(r => r.text()),
+    fetch("data/sample_shares.csv").then(r => r.text()),
+  ]);
+  loadedConns = parseCsvSkipNotes(cTxt, "First Name");
+  loadedShares = parseCsvSkipNotes(sTxt, "ShareCommentary");
+  renderExportInsights(loadedConns, loadedShares);
+};
+
+let crmList = [];
+fetch("data/linkedin_os_data.json").then(r => r.json()).then(d => {
+  crmList = d.crm_contacts || [];
+  document.getElementById("crm-tbody").innerHTML = crmList.map(c => {
+    const due = c.is_overdue === "true" ? `<span class="tag tag-bad">OVERDUE</span>` : "";
+    return `<tr><td><strong>${c.contact_id}</strong></td><td>${c.name}</td><td>${c.role} @ ${c.company}</td><td>${c.topic_pillar}</td><td><span class="tag tag-ok">${c.stage}</span></td><td>${c.next_followup_date} ${due}</td><td>${c.notes}</td></tr>`;
+  }).join("");
+  document.getElementById("hooks-grid").innerHTML = (d.hook_templates || []).map(h => `
+    <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px">
+      <span class="tag tag-ok">${h.category}</span>
+      <p style="font-size:0.84rem;margin:8px 0;color:#fff">"${h.hook}"</p>
+      <small style="color:var(--muted)">${h.why_it_works}</small>
+    </div>`).join("");
+  const exp = d.sample_export_insights;
+  if (exp && exp.priority_warm_contacts) {
+    document.getElementById("ex-summary-cards").innerHTML = `
+      <div class="card"><div class="small-sub">Sample Connections</div><div class="score-num">${exp.total_connections}</div></div>
+      <div class="card"><div class="small-sub">Decision Makers &amp; Recruiters</div><div class="score-num">${exp.priority_warm_contacts.length}</div></div>
+      <div class="card"><div class="small-sub">Sample Avg Post Score</div><div class="score-num">${exp.avg_post_score}/100</div></div>`;
+    document.getElementById("ex-contacts-body").innerHTML = exp.priority_warm_contacts.map(p =>
+      `<tr><td><strong>${p.name}</strong></td><td>${p.position}</td><td>${p.company}</td><td><span class="tag tag-ok">${p.tier}</span></td><td>${p.connected_on}</td></tr>`
+    ).join("");
+  }
+}).catch(() => {});
+
+document.getElementById("btn-export-crm-csv").onclick = () => {
+  if (!crmList.length) return;
+  const cols = Object.keys(crmList[0]);
+  const csv = [cols.join(","), ...crmList.map(r => cols.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "outreach_crm.csv";
+  a.click();
+};
+
+updatePostLab();
+renderSlidesToCanvases();
+runSeoAudit();
+</script>
+</body>
+</html>

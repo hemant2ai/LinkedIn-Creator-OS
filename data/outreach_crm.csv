@@ -1,0 +1,5 @@
+contact_id,name,role,company,relationship_type,topic_pillar,stage,last_touch_date,next_followup_date,profile_url,notes
+LI-001,Ananya Sharma,Staff ML Engineer,Stripe,Creator Peer,AI Systems,Commented 3x,2026-11-24,2026-11-29,https://linkedin.com/in/example-1,Engaged on RAG latency carousel; send technical collab DM next
+LI-002,Marcus Vance,VP Engineering,Vercel,Hiring Leader,Developer Tools,Warm DM Sent,2026-11-20,2026-11-27,https://linkedin.com/in/example-2,OVERDUE follow-up: share shipped open-source CLI benchmark
+LI-003,Elena Rostova,Technical Recruiter,Linear,Recruiter,Full-Stack & AI,Connected,2026-11-22,2026-11-28,https://linkedin.com/in/example-3,Target role in Q1; comment thoughtfully on hiring post first
+LI-004,Devon Brooks,Founder,FlowStack AI,Potential Client,Automation,Call Booked,2026-11-26,2026-12-01,https://linkedin.com/in/example-4,Liked workflow audit PDF carousel; 20-min discovery scheduled

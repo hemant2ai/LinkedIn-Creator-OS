@@ -1,0 +1,11 @@
+Notes: Demo LinkedIn Connections Export Format (100% synthetic sample)
+
+First Name,Last Name,URL,Email Address,Company,Position,Connected On
+Priya,Nair,https://linkedin.com/in/demo-priya,,Datadog,Senior Engineering Manager,14 Mar 2024
+Lucas,Meyer,https://linkedin.com/in/demo-lucas,,Anthropic,Technical Recruiter,08 Nov 2024
+Sofia,Kaur,https://linkedin.com/in/demo-sofia,,Figma,Staff Product Designer,19 Jun 2023
+Rohan,Deshmukh,https://linkedin.com/in/demo-rohan,,Stripe,VP of Developer Platform,02 Feb 2023
+Hannah,Chen,https://linkedin.com/in/demo-hannah,,Scale AI,Head of Talent Acquisition,27 Sep 2025
+Liam,O'Connor,https://linkedin.com/in/demo-liam,,OpenAI,Solutions Architect,11 Jan 2024
+Neha,Verma,https://linkedin.com/in/demo-neha,,Atlassian,Principal Product Manager,05 Aug 2024
+David,Kim,https://linkedin.com/in/demo-david,,Raycast,Co-Founder,22 Oct 2025

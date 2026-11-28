@@ -1,0 +1,208 @@
+{
+  "generated_at": "2026-11-28T12:11:44Z",
+  "crm_total": 4,
+  "overdue_followups_count": 2,
+  "crm_contacts": [
+    {
+      "contact_id": "LI-001",
+      "name": "Ananya Sharma",
+      "role": "Staff ML Engineer",
+      "company": "Stripe",
+      "relationship_type": "Creator Peer",
+      "topic_pillar": "AI Systems",
+      "stage": "Commented 3x",
+      "last_touch_date": "2026-11-24",
+      "next_followup_date": "2026-11-29",
+      "profile_url": "https://linkedin.com/in/example-1",
+      "notes": "Engaged on RAG latency carousel; send technical collab DM next",
+      "is_overdue": "false"
+    },
+    {
+      "contact_id": "LI-002",
+      "name": "Marcus Vance",
+      "role": "VP Engineering",
+      "company": "Vercel",
+      "relationship_type": "Hiring Leader",
+      "topic_pillar": "Developer Tools",
+      "stage": "Warm DM Sent",
+      "last_touch_date": "2026-11-20",
+      "next_followup_date": "2026-11-27",
+      "profile_url": "https://linkedin.com/in/example-2",
+      "notes": "OVERDUE follow-up: share shipped open-source CLI benchmark",
+      "is_overdue": "true"
+    },
+    {
+      "contact_id": "LI-003",
+      "name": "Elena Rostova",
+      "role": "Technical Recruiter",
+      "company": "Linear",
+      "relationship_type": "Recruiter",
+      "topic_pillar": "Full-Stack & AI",
+      "stage": "Connected",
+      "last_touch_date": "2026-11-22",
+      "next_followup_date": "2026-11-28",
+      "profile_url": "https://linkedin.com/in/example-3",
+      "notes": "Target role in Q1; comment thoughtfully on hiring post first",
+      "is_overdue": "true"
+    },
+    {
+      "contact_id": "LI-004",
+      "name": "Devon Brooks",
+      "role": "Founder",
+      "company": "FlowStack AI",
+      "relationship_type": "Potential Client",
+      "topic_pillar": "Automation",
+      "stage": "Call Booked",
+      "last_touch_date": "2026-11-26",
+      "next_followup_date": "2026-12-01",
+      "profile_url": "https://linkedin.com/in/example-4",
+      "notes": "Liked workflow audit PDF carousel; 20-min discovery scheduled",
+      "is_overdue": "false"
+    }
+  ],
+  "sample_export_insights": {
+    "total_connections": 8,
+    "seniority_breakdown": {
+      "Manager / Staff / Lead": 3,
+      "Recruiter / Talent": 1,
+      "VP / Director / Head": 2,
+      "Builder / Individual Contributor": 1,
+      "Founder / Executive": 1
+    },
+    "top_companies": [
+      [
+        "Datadog",
+        1
+      ],
+      [
+        "Anthropic",
+        1
+      ],
+      [
+        "Figma",
+        1
+      ],
+      [
+        "Stripe",
+        1
+      ],
+      [
+        "Scale AI",
+        1
+      ],
+      [
+        "OpenAI",
+        1
+      ],
+      [
+        "Atlassian",
+        1
+      ],
+      [
+        "Raycast",
+        1
+      ]
+    ],
+    "priority_warm_contacts": [
+      {
+        "name": "Priya Nair",
+        "company": "Datadog",
+        "position": "Senior Engineering Manager",
+        "tier": "Manager / Staff / Lead",
+        "connected_on": "14 Mar 2024",
+        "url": "https://linkedin.com/in/demo-priya"
+      },
+      {
+        "name": "Lucas Meyer",
+        "company": "Anthropic",
+        "position": "Technical Recruiter",
+        "tier": "Recruiter / Talent",
+        "connected_on": "08 Nov 2024",
+        "url": "https://linkedin.com/in/demo-lucas"
+      },
+      {
+        "name": "Sofia Kaur",
+        "company": "Figma",
+        "position": "Staff Product Designer",
+        "tier": "Manager / Staff / Lead",
+        "connected_on": "19 Jun 2023",
+        "url": "https://linkedin.com/in/demo-sofia"
+      },
+      {
+        "name": "Rohan Deshmukh",
+        "company": "Stripe",
+        "position": "VP of Developer Platform",
+        "tier": "VP / Director / Head",
+        "connected_on": "02 Feb 2023",
+        "url": "https://linkedin.com/in/demo-rohan"
+      },
+      {
+        "name": "Hannah Chen",
+        "company": "Scale AI",
+        "position": "Head of Talent Acquisition",
+        "tier": "VP / Director / Head",
+        "connected_on": "27 Sep 2025",
+        "url": "https://linkedin.com/in/demo-hannah"
+      },
+      {
+        "name": "Neha Verma",
+        "company": "Atlassian",
+        "position": "Principal Product Manager",
+        "tier": "Manager / Staff / Lead",
+        "connected_on": "05 Aug 2024",
+        "url": "https://linkedin.com/in/demo-neha"
+      },
+      {
+        "name": "David Kim",
+        "company": "Raycast",
+        "position": "Co-Founder",
+        "tier": "Founder / Executive",
+        "connected_on": "22 Oct 2025",
+        "url": "https://linkedin.com/in/demo-david"
+      }
+    ],
+    "total_posts_analyzed": 4,
+    "avg_post_score": 57,
+    "posts_with_ai_slop": 1,
+    "posts_with_external_links": 2,
+    "posts_with_native_media": 2
+  },
+  "hook_templates": [
+    {
+      "id": "HK-01",
+      "category": "Contrarian Proof",
+      "hook": "We cut our workflow cost from $[X]/mo to $0 in one weekend. Here is the exact playbook:",
+      "why_it_works": "Specific numbers + curiosity gap fits cleanly inside the 140-char mobile fold."
+    },
+    {
+      "id": "HK-02",
+      "category": "Audit / Teardown",
+      "hook": "I audited [N] [resumes / landing pages / repos]. Almost 80% made the exact same fixable mistake:",
+      "why_it_works": "Demonstrates real pattern recognition instead of vague AI advice."
+    },
+    {
+      "id": "HK-03",
+      "category": "Job-Seeker Showcase",
+      "hook": "Instead of cold-applying to 200 jobs this week, I built a 1-page teardown of [Company]'s product:",
+      "why_it_works": "Proof-of-work projects convert hiring managers 5x better than generic Easy Apply."
+    },
+    {
+      "id": "HK-04",
+      "category": "Carousel Cover",
+      "hook": "The [Topic] Checklist I wish I had 2 years ago (Save slide 4):",
+      "why_it_works": "Encourages bookmark saves \u2014 one of LinkedIn's strongest distribution signals."
+    },
+    {
+      "id": "HK-05",
+      "category": "Warm DM (No Pitch Slap)",
+      "hook": "Hey [Name] \u2014 your breakdown on [Specific Post Topic] solved an edge case I hit yesterday. Quick question on [Detail]?",
+      "why_it_works": "Zero pitch slap; opens genuine peer conversation after commenting 2-3 times."
+    },
+    {
+      "id": "HK-06",
+      "category": "Recruiter Follow-Up DM",
+      "hook": "Hi [Name], applied for [Role] and noticed your team is scaling [Initiative]. Here is a 2-minute repo/demo I built around it:",
+      "why_it_works": "Pairs application with verifiable proof directly in 2 short sentences."
+    }
+  ]
+}
