@@ -9,7 +9,7 @@ A **zero-dependency, 100% Terms-of-Service-safe** open-source toolkit built for 
 ## Warm Networking CRM Snapshot
 
 <!-- CRM_TABLE:START -->
-_Synced `2026-11-28T12:16:32Z` — **4 warm contacts** | **2 overdue follow-ups**_
+_Synced `2026-11-28T12:19:45Z` — **4 warm contacts** | **2 overdue follow-ups**_
 
 | ID | Name | Role & Company | Pillar | Stage | Follow-Up |
 |---|---|---|---|---|---|
@@ -23,7 +23,17 @@ _Synced `2026-11-28T12:16:32Z` — **4 warm contacts** | **2 overdue follow-ups*
 
 ## 5 Core Workflows (Runs Locally or Directly in Browser)
 
-Read the deep ecosystem breakdown in [RESEARCH_OPPORTUNITIES.md](RESEARCH_OPPORTUNITIES.md).
+- **Step-by-step Beginner Guide & 5 Case Studies:** Read [TUTORIAL.md](TUTORIAL.md) (or open **Tab 6** inside the live web UI).
+- **Deep Ecosystem Research:** Read [RESEARCH_OPPORTUNITIES.md](RESEARCH_OPPORTUNITIES.md).
+
+### Who Is This Useful For?
+| User Type | Practical Use Case | Primary Module |
+|---|---|---|
+| **Job Seekers** | Find missing Recruiter Boolean keywords + uncover forgotten VPs/Recruiters in your network | `audit-profile` & `analyze-export` |
+| **Developers & Indie Builders** | Turn repo teardowns into `1080x1350` swipeable PDF carousels in 2 minutes | Tab 2 / `make-carousel` |
+| **Creators & Ghostwriters** | Verify Mobile `...see more` cutoff, strip AI slop, and format Unicode bold/italics | Tab 1 / `audit-post` |
+| **Freelancers & Agencies** | Track comment-first warm outreach & overdue follow-ups with zero ban-risk bots | `data/outreach_crm.csv` |
+| **Claude / Antigravity Users** | Generate launch posts & carousels directly via AI Skill | `skills/linkedin-creator-os/SKILL.md` |
 
 1. **Post Lab, AI-Slop Guard & Live Mobile/Desktop "...See More" Preview:**
    - Formats Markdown (`**bold**`, `*italic*`, `- bullets`) to clean LinkedIn Unicode text without Chrome extensions.
