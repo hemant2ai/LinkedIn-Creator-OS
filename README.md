@@ -83,3 +83,10 @@ Copy `skills/linkedin-creator-os/SKILL.md` into `~/.gemini/antigravity/skills/` 
 python linkedin_os.py sync
 python -m unittest discover -s tests -v
 ```
+---
+
+## Mandatory Disclaimers & Open-Source Limitations
+
+- **Automated Workflow & Public Signal Estimates:** Templates, analytics trackers, and scheduling workflows in this repository process public inputs or sample data and are provided **"as-is"** without guarantees of platform reach, revenue, or growth outcomes.
+- **Platform Rules & Intellectual Property:** Users are solely responsible for complying with third-party platform Terms of Service, copyright/fair-use rules, API quotas, and content disclosure requirements.
+- **No Endorsement:** All third-party brand names, software, platform UIs, and media trademarks belong to their respective owners; verify facts and permissions independently before publishing.
