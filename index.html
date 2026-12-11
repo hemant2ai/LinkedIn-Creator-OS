@@ -136,7 +136,16 @@
   <section id="tab-post" class="panel active">
     <div class="grid-2">
       <div class="card">
-        <h2>Write / Format Your LinkedIn Draft (Supports **bold**, *italic*, - bullets)</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <h2 style="margin-bottom:0">Write / Format Your LinkedIn Draft</h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <select id="p-hook-select" style="width:auto;padding:6px 10px;font-size:0.78rem">
+              <option value="">Try a Hook Pattern...</option>
+            </select>
+            <button class="btn" id="btn-insert-hook" style="padding:6px 10px;font-size:0.78rem">Use Hook</button>
+          </div>
+        </div>
+        <p style="font-size:0.76rem;color:var(--muted);margin-bottom:8px">Supports <code>**bold**</code>, <code>*italic*</code>, and <code>- bullets</code>.</p>
         <textarea id="p-draft" rows="11">We built a local-first LinkedIn toolkit in Python &amp; vanilla JS with zero external dependencies.
 
 Here is why many creator drafts lose readers before the fold:
@@ -179,6 +188,37 @@ Swipe the checklist below and keep your repo link in the first comment instead.
           </div>
           <div class="li-body" id="li-body-preview"></div>
         </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+        <div>
+          <h2 style="margin-bottom:2px">Local Draft Vault (Batching: Idea → Draft → Ready)</h2>
+          <p style="font-size:0.78rem;color:var(--muted)">Saved locally in your browser (<code>localStorage</code>) — zero servers or scheduling bots.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select id="d-filter" style="width:auto;padding:7px 10px;font-size:0.8rem">
+            <option value="all">All Statuses</option>
+            <option value="idea">Idea</option>
+            <option value="draft">Draft</option>
+            <option value="ready">Ready</option>
+          </select>
+          <button class="btn" id="btn-export-drafts" style="padding:7px 12px;font-size:0.8rem">Export JSON</button>
+          <label class="btn" style="padding:7px 12px;font-size:0.8rem;margin:0;cursor:pointer">Import JSON<input type="file" id="d-import-file" accept=".json" style="display:none"></label>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1.5fr 0.7fr 0.8fr auto;gap:8px;margin-bottom:12px;align-items:end">
+        <div><label>Draft Title</label><input id="d-title" placeholder="e.g. RAG latency teardown"></div>
+        <div><label>Status</label><select id="d-status"><option value="idea">Idea</option><option value="draft">Draft</option><option value="ready">Ready</option></select></div>
+        <div><label>Target Date</label><input id="d-date" type="date"></div>
+        <button class="btn btn-primary" id="btn-save-draft">Save to Vault</button>
+      </div>
+      <div style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Title</th><th>Status</th><th>Target Date</th><th>Preview</th><th>Actions</th></tr></thead>
+          <tbody id="d-tbody"></tbody>
+        </table>
       </div>
     </div>
   </section>
@@ -743,13 +783,20 @@ document.getElementById("btn-load-demo-export").onclick = async () => {
 };
 
 let crmList = [];
+let hookTemplates = [];
 fetch("data/linkedin_os_data.json").then(r => r.json()).then(d => {
   crmList = d.crm_contacts || [];
+  hookTemplates = d.hook_templates || [];
+  const hookSel = document.getElementById("p-hook-select");
+  if (hookSel && hookTemplates.length) {
+    hookSel.innerHTML = `<option value="">Try a Hook Pattern (${hookTemplates.length})...</option>` +
+      hookTemplates.map((h, i) => `<option value="${i}">[${h.category}] ${h.hook.slice(0, 56)}...</option>`).join("");
+  }
   document.getElementById("crm-tbody").innerHTML = crmList.map(c => {
     const due = c.is_overdue === "true" ? `<span class="tag tag-bad">OVERDUE</span>` : "";
     return `<tr><td><strong>${c.contact_id}</strong></td><td>${c.name}</td><td>${c.role} @ ${c.company}</td><td>${c.topic_pillar}</td><td><span class="tag tag-ok">${c.stage}</span></td><td>${c.next_followup_date} ${due}</td><td>${c.notes}</td></tr>`;
   }).join("");
-  document.getElementById("hooks-grid").innerHTML = (d.hook_templates || []).map(h => `
+  document.getElementById("hooks-grid").innerHTML = hookTemplates.map(h => `
     <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px">
       <span class="tag tag-ok">${h.category}</span>
       <p style="font-size:0.84rem;margin:8px 0;color:#fff">"${h.hook}"</p>
@@ -777,7 +824,97 @@ document.getElementById("btn-export-crm-csv").onclick = () => {
   a.click();
 };
 
+document.getElementById("btn-insert-hook").onclick = () => {
+  const idx = document.getElementById("p-hook-select").value;
+  if (idx === "" || !hookTemplates[idx]) return;
+  const h = hookTemplates[idx];
+  const el = document.getElementById("p-draft");
+  const rest = el.value.split("\n").slice(1).join("\n").trim();
+  el.value = rest ? `${h.hook}\n\n${rest}` : `${h.hook}\n\n`;
+  updatePostLab();
+};
+
+const DRAFTS_KEY = "li_creator_drafts_v1";
+const STATUS_ORDER = ["idea", "draft", "ready"];
+const STATUS_TAG = { idea: "tag-warn", draft: "tag-ok", ready: "tag-ok" };
+const escHtml = s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+
+function loadDraftVault() {
+  try { return JSON.parse(localStorage.getItem(DRAFTS_KEY) || "[]"); } catch { return []; }
+}
+function saveDraftVault(list) {
+  localStorage.setItem(DRAFTS_KEY, JSON.stringify(list));
+  renderDraftVault();
+}
+function renderDraftVault() {
+  const filter = document.getElementById("d-filter").value;
+  const all = loadDraftVault();
+  const rows = filter === "all" ? all : all.filter(x => x.status === filter);
+  const tbody = document.getElementById("d-tbody");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">No saved drafts yet. Write a post above and click "Save to Vault".</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.map(d => {
+    const preview = escHtml((d.body || "").split("\n")[0].slice(0, 65));
+    return `<tr>
+      <td><strong>${escHtml(d.title)}</strong></td>
+      <td><span class="tag ${STATUS_TAG[d.status] || "tag-ok"}">${escHtml(d.status)}</span></td>
+      <td>${escHtml(d.targetDate || "-")}</td>
+      <td style="color:var(--muted)">${preview}...</td>
+      <td style="white-space:nowrap">
+        <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="vaultLoad('${escHtml(d.id)}')">Load</button>
+        <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="vaultCycle('${escHtml(d.id)}')">Next</button>
+        <button class="btn" style="padding:4px 8px;font-size:0.75rem" onclick="vaultDel('${escHtml(d.id)}')">Del</button>
+      </td>
+    </tr>`;
+  }).join("");
+}
+window.vaultLoad = id => {
+  const item = loadDraftVault().find(x => x.id === id);
+  if (!item) return;
+  document.getElementById("p-draft").value = item.body || "";
+  document.getElementById("d-title").value = item.title || "";
+  document.getElementById("d-status").value = item.status || "draft";
+  document.getElementById("d-date").value = item.targetDate || "";
+  updatePostLab();
+};
+window.vaultCycle = id => {
+  const list = loadDraftVault().map(x => x.id === id ? { ...x, status: STATUS_ORDER[(STATUS_ORDER.indexOf(x.status) + 1) % STATUS_ORDER.length] } : x);
+  saveDraftVault(list);
+};
+window.vaultDel = id => saveDraftVault(loadDraftVault().filter(x => x.id !== id));
+
+document.getElementById("btn-save-draft").onclick = () => {
+  const body = document.getElementById("p-draft").value.trim();
+  if (!body) return;
+  const title = document.getElementById("d-title").value.trim() || body.split("\n")[0].slice(0, 40);
+  const status = document.getElementById("d-status").value;
+  const targetDate = document.getElementById("d-date").value;
+  const list = loadDraftVault();
+  const idx = list.findIndex(x => x.title.toLowerCase() === title.toLowerCase());
+  const entry = { id: idx >= 0 ? list[idx].id : `d_${Date.now()}`, title, status, targetDate, body, updatedAt: new Date().toISOString() };
+  if (idx >= 0) list[idx] = entry; else list.unshift(entry);
+  saveDraftVault(list);
+};
+document.getElementById("d-filter").onchange = renderDraftVault;
+document.getElementById("btn-export-drafts").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(loadDraftVault(), null, 2)], { type: "application/json" }));
+  a.download = "linkedin_drafts_vault.json";
+  a.click();
+};
+document.getElementById("d-import-file").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  try {
+    const imported = JSON.parse(await file.text());
+    if (Array.isArray(imported)) saveDraftVault(imported.filter(x => x && x.body));
+  } catch {}
+};
+
 updatePostLab();
+renderDraftVault();
 renderSlidesToCanvases();
 runSeoAudit();
 </script>
