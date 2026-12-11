@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - 'data/outreach_crm.csv'
+      - 'data/sample_outreach_crm.csv'
       - 'data/hook_templates.json'
       - 'linkedin_os.py'
   workflow_dispatch:

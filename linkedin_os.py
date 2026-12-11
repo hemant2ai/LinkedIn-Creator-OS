@@ -16,6 +16,7 @@ from typing import Any
 ROOT_DIR = Path(__file__).resolve().parent
 DATA_DIR = ROOT_DIR / "data"
 CRM_CSV_PATH = DATA_DIR / "outreach_crm.csv"
+SAMPLE_CRM_PATH = DATA_DIR / "sample_outreach_crm.csv"
 SAMPLE_CONN_PATH = DATA_DIR / "sample_connections.csv"
 SAMPLE_SHARES_PATH = DATA_DIR / "sample_shares.csv"
 HOOKS_JSON_PATH = DATA_DIR / "hook_templates.json"
@@ -370,7 +371,7 @@ def analyze_linkedin_export(
     shares_csv: Path | None = None,
     zip_path: Path | None = None,
 ) -> dict[str, Any]:
-    """Offline, 100% ToS-safe analyzer for LinkedIn Official Data Export (Connections.csv + Shares.csv)."""
+    """Offline, local-only analyzer for LinkedIn Official Data Export (Connections.csv + Shares.csv)."""
     conn_text = ""
     shares_text = ""
 
@@ -379,14 +380,14 @@ def analyze_linkedin_export(
             for name in zf.namelist():
                 lower = name.lower()
                 if lower.endswith("connections.csv") and not conn_text:
-                    conn_text = zf.read(name).decode("utf-8", errors="replace")
+                    conn_text = zf.read(name).decode("utf-8-sig", errors="replace")
                 elif lower.endswith("shares.csv") and not shares_text:
-                    shares_text = zf.read(name).decode("utf-8", errors="replace")
+                    shares_text = zf.read(name).decode("utf-8-sig", errors="replace")
 
     if connections_csv is not None and connections_csv.exists():
-        conn_text = connections_csv.read_text(encoding="utf-8", errors="replace")
+        conn_text = connections_csv.read_text(encoding="utf-8-sig", errors="replace")
     if shares_csv is not None and shares_csv.exists():
-        shares_text = shares_csv.read_text(encoding="utf-8", errors="replace")
+        shares_text = shares_csv.read_text(encoding="utf-8-sig", errors="replace")
 
     connections = _read_csv_skipping_notes(conn_text, "First Name") if conn_text else []
     shares = _read_csv_skipping_notes(shares_text, "ShareCommentary") if shares_text else []
@@ -463,7 +464,9 @@ def sync_crm_and_data(
     reference_date: str | None = None,
 ) -> dict[str, Any]:
     today = reference_date or datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    crm = load_crm(crm_path)
+    effective_crm_path = crm_path if crm_path.exists() else SAMPLE_CRM_PATH
+    is_sample_crm = effective_crm_path == SAMPLE_CRM_PATH
+    crm = load_crm(effective_crm_path)
     overdue: list[dict[str, str]] = []
     for row in crm:
         due = (row.get("next_followup_date") or "").strip()
@@ -490,8 +493,9 @@ def sync_crm_and_data(
         content = readme_path.read_text(encoding="utf-8")
         s_mark, e_mark = "<!-- CRM_TABLE:START -->", "<!-- CRM_TABLE:END -->"
         if s_mark in content and e_mark in content:
+            label = "Sample Follow-Up Ledger" if is_sample_crm else "Follow-Up Ledger"
             lines = [
-                f"_Synced `{payload['generated_at']}` — **{len(crm)} warm contacts** | **{len(overdue)} overdue follow-ups**_",
+                f"_{label} (`{payload['generated_at']}`) — **{len(crm)} contacts** | **{len(overdue)} overdue follow-ups**_",
                 "",
                 "| ID | Name | Role & Company | Pillar | Stage | Follow-Up |",
                 "|---|---|---|---|---|---|",
@@ -508,7 +512,7 @@ def sync_crm_and_data(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="LinkedIn Creator OS CLI (100% ToS-safe, 0 pip deps).")
+    parser = argparse.ArgumentParser(description="LinkedIn Toolkit CLI (local-first, no scraping, 0 pip deps).")
     sub = parser.add_subparsers(dest="command", required=True)
 
     ap = sub.add_parser("audit-post", help="Score a LinkedIn post draft & check mobile/desktop folds.")

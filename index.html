@@ -112,16 +112,16 @@
 <div class="wrap">
   <header>
     <div>
-      <span class="pill-top">100% ToS-Safe • Zero Scraping • Zero Account Ban Risk</span>
+      <span class="pill-top">Local-First • No Scraping • No Cookies • No Automation</span>
       <h1>LinkedIn Creator OS &amp; Career Suite</h1>
-      <p class="sub">Fix what actually hurts LinkedIn reach in 2026: inspect your mobile "...see more" fold, strip AI slop, build real 1080x1350 PDF carousels in-browser, audit Recruiter JD keywords, and mine your own official LinkedIn Data Export privately.</p>
+      <p class="sub">Local pre-flight toolkit for creators, developers, and job seekers: preview your approximate mobile "...see more" fold, lint common clichés, build 1080x1350 PDF carousels in-browser, check JD keyword overlap, and analyze your own official LinkedIn Data Export locally.</p>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <a class="btn" href="https://github.com/hemant2ai/LinkedIn-Creator-OS" target="_blank">GitHub Repo</a>
       <button class="btn btn-primary" id="btn-load-sample-post">Load High-Signal Example</button>
     </div>
   </header>
-  <div id="open-source-disclaimer" style="margin:0 0 16px;padding:12px 16px;border:1px solid rgba(167,139,250,.45);border-radius:12px;background:rgba(167,139,250,.10);color:#ede9fe;font-size:.84rem;line-height:1.5;"><strong>Mandatory Disclaimers &amp; Open-Source Limitations:</strong> Open-source automation and analytics portal using public signals and sample data, provided "as-is" without guarantees of platform reach, monetization, or accuracy. Users must verify platform rules, copyright/fair-use licensing, and facts independently.</div>
+  <div id="open-source-disclaimer" style="margin:0 0 16px;padding:12px 16px;border:1px solid rgba(167,139,250,.45);border-radius:12px;background:rgba(167,139,250,.10);color:#ede9fe;font-size:.84rem;line-height:1.5;"><strong>Data Handling &amp; Limitations:</strong> All text, PDF carousels, and LinkedIn export files are processed locally in your browser with zero uploads. Post scores and JD keyword checks are deterministic local lint heuristics—not official LinkedIn algorithm or reach guarantees. Users remain responsible for complying with LinkedIn's User Agreement and privacy rules.</div>
 
   <nav class="tabs">
     <button class="tab-btn active" data-tab="post">1. Post Lab &amp; Fold Preview</button>
@@ -137,14 +137,14 @@
     <div class="grid-2">
       <div class="card">
         <h2>Write / Format Your LinkedIn Draft (Supports **bold**, *italic*, - bullets)</h2>
-        <textarea id="p-draft" rows="11">We replaced a $49/mo LinkedIn SaaS tool with 100% private open-source code in 1 weekend.
+        <textarea id="p-draft" rows="11">We built a local-first LinkedIn toolkit in Python &amp; vanilla JS with zero external dependencies.
 
-Here is why most creator drafts fail in the first 3 seconds:
-- Line 1 runs past 140 chars and gets cut off before "...see more" on mobile
-- Generic AI phrases trigger audience scroll-past
-- Putting external links in the post body suppresses reach
+Here is why many creator drafts lose readers before the fold:
+- Line 1 runs past ~140 chars and gets cut off before "...see more" on mobile
+- Generic AI clichés make technical posts sound templated
+- External links in the post body can distract readers before they finish
 
-Swipe the checklist below and put your repo link in the comments instead.
+Swipe the checklist below and keep your repo link in the first comment instead.
 
 #opensource #devtools #linkedincreators #buildinpublic</textarea>
         <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
@@ -154,11 +154,12 @@ Swipe the checklist below and put your repo link in the comments instead.
             <option value="desktop">Preview: Desktop Fold (~210 chars)</option>
           </select>
         </div>
+        <p style="margin-top:8px;font-size:0.76rem;color:var(--muted)"><strong>Accessibility note:</strong> Unicode bold/italics are read inconsistently by screen readers and LinkedIn search—use sparingly on short hooks only.</p>
         <div style="margin-top:14px">
           <div class="score-ring">
             <div class="score-num" id="p-score">-</div>
             <div>
-              <strong>Dwell-Time &amp; Anti-Slop Score</strong>
+              <strong>Pre-Flight Lint Check (Heuristic)</strong>
               <div id="p-badges" style="margin-top:4px"></div>
             </div>
           </div>
@@ -202,8 +203,8 @@ Swipe the checklist below and put your repo link in the comments instead.
             <input id="c-author" value="@hemant2ai • github.com/hemant2ai">
           </div>
         </div>
-        <textarea id="c-slides-input" rows="12"># Stop Paying $49/mo for LinkedIn Tools
-Here are 4 free workflows you can run locally with zero ban risk:
+        <textarea id="c-slides-input" rows="12"># Local-First LinkedIn Carousel Studio
+4 free workflows you can run locally with no scraping or bots:
 ---
 1. Fix Your Mobile Fold Hook
 - Keep Line 1 under 110 characters
@@ -270,7 +271,7 @@ github.com/hemant2ai/LinkedIn-Creator-OS</textarea>
   <!-- TAB 4: PRIVATE EXPORT ANALYZER -->
   <section id="tab-export" class="panel">
     <div class="card">
-      <h2>100% Private LinkedIn Data Export Analyzer (Files Never Leave Your Browser)</h2>
+      <h2>Local LinkedIn Data Export Analyzer (Files Never Leave Your Browser)</h2>
       <p class="sub" style="margin-bottom:12px">In LinkedIn: <strong>Settings &amp; Privacy -&gt; Data Privacy -&gt; Get a copy of your data</strong> -> upload <code>Connections.csv</code> and/or <code>Shares.csv</code> below, or test with the bundled sample archive.</p>
       <div class="cards-3">
         <div><label>Upload Connections.csv</label><input type="file" id="ex-conn-file" accept=".csv"></div>
@@ -295,7 +296,7 @@ github.com/hemant2ai/LinkedIn-Creator-OS</textarea>
   <section id="tab-crm" class="panel">
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
-        <h2>Comment-First Warm Networking CRM (`data/outreach_crm.csv`)</h2>
+        <h2>Local Follow-Up Ledger (Sample Data — <code>data/sample_outreach_crm.csv</code>)</h2>
         <button class="btn" id="btn-export-crm-csv">Download CRM CSV</button>
       </div>
       <div style="overflow-x:auto">
@@ -350,8 +351,8 @@ github.com/hemant2ai/LinkedIn-Creator-OS</textarea>
         </div>
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px">
           <span class="tag tag-ok">Freelancers &amp; Agencies</span>
-          <h3 style="font-size:0.95rem;margin:8px 0 4px">Ban-Free Warm Outreach Pipeline</h3>
-          <p style="font-size:0.82rem;color:var(--muted)">Track decision-makers in <code>data/outreach_crm.csv</code>, engage 3x thoughtfully before DMing, and get automatic overdue follow-up alerts.</p>
+          <h3 style="font-size:0.95rem;margin:8px 0 4px">Local Warm Outreach Ledger</h3>
+          <p style="font-size:0.82rem;color:var(--muted)">Track decision-makers locally in a gitignored <code>data/outreach_crm.csv</code>, engage thoughtfully before DMing, and review overdue follow-ups.</p>
         </div>
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px">
           <span class="tag tag-ok">Creators &amp; Writers</span>

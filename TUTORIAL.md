@@ -41,12 +41,12 @@ Welcome! This step-by-step guide shows how to go from **zero setup** to publishi
 - **Workflow:** Run Tab 3 (`Profile SEO`) on 3 target job descriptions -> update Headline with missing technical keywords -> use Tab 4 (`Connections.csv` Analyzer) to find Senior Engineers & Recruiters already in your 1st-degree network at target companies -> send a non-cringe referral DM from Tab 5 (`HK-06`).
 
 ### Use Case 2: Software Engineer / Indie Hacker "Build in Public" Carousel
-- **Goal:** Turn a GitHub repo or weekend bug fix into 5x higher feed dwell time.
+- **Goal:** Turn a GitHub repo or weekend bug fix into a swipeable document post.
 - **Workflow:** Put your architecture breakdown into 5 slides (`---` separated) in Tab 2 -> download `linkedin_carousel_1080x1350.pdf` -> write a 110-char curiosity hook in Tab 1 -> upload document carousel and drop the GitHub link in the comments.
 
 ### Use Case 3: Freelancer / Agency Warm Outreach Without Automation Bans
 - **Goal:** Book client calls systematically without browser extensions that trigger LinkedIn restrictions.
-- **Workflow:** Add 20 target Founders / VPs into `data/outreach_crm.csv` -> follow the **Comment 3x Before DM** rule -> run `python linkedin_os.py sync` weekly to catch `OVERDUE` follow-ups -> personalize template `HK-05` in Tab 5.
+- **Workflow:** Copy `data/sample_outreach_crm.csv` to `data/outreach_crm.csv` (gitignored) -> add target Founders / VPs -> follow the **Comment 3x Before DM** rule -> run `python linkedin_os.py sync` weekly to catch `OVERDUE` follow-ups -> personalize template `HK-05` in Tab 5.
 
 ### Use Case 4: Historical LinkedIn Post Audit (`Shares.csv`)
 - **Goal:** Understand why past posts stalled in the feed.

@@ -84,6 +84,21 @@ class TestLinkedInCreatorOS(unittest.TestCase):
             self.assertEqual(insights["total_posts_analyzed"], 1)
             self.assertGreaterEqual(insights["avg_post_score"], 75)
 
+    def test_no_outbound_network_imports_and_bom_export(self) -> None:
+        source = Path(linkedin_os.__file__).read_text(encoding="utf-8")
+        for forbidden in ("urllib", "http.client", "requests", "httpx", "socket"):
+            self.assertNotIn(f"import {forbidden}", source)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            conn_path = Path(tmp) / "Connections.csv"
+            conn_path.write_bytes(
+                "\ufeffFirst Name,Last Name,URL,Email Address,Company,Position,Connected On\n"
+                "Priya,Nair,https://linkedin.com/in/priya,,Acme,Founder,01 Jan 2026\n".encode("utf-8")
+            )
+            insights = linkedin_os.analyze_linkedin_export(connections_csv=conn_path)
+            self.assertEqual(insights["total_connections"], 1)
+            self.assertEqual(insights["priority_warm_contacts"][0]["name"], "Priya Nair")
+
 
 if __name__ == "__main__":
     unittest.main()
