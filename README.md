@@ -8,6 +8,25 @@ A **zero-dependency, local-first toolkit** for LinkedIn creators, developers, an
 
 ---
 
+## Outcome Previews (Actual Live UI)
+
+### 1. `1080x1350` PDF Carousel Studio (Browser + CLI)
+Write Markdown slides (`---` separated), pick a theme, preview every 4:5 slide live, and export a multi-page PDF locally:
+
+![1080x1350 PDF Carousel Studio Preview](assets/preview_carousel_studio.png)
+
+### 2. Post Lab, Mobile Fold Preview & Local Draft Vault
+Insert hook patterns, preview the approximate `~140-char` mobile `...see more` cutoff, check pre-flight lint rules, and batch drafts (`Idea → Draft → Ready`) in `localStorage`:
+
+![Post Lab and Local Draft Vault Preview](assets/preview_post_lab.png)
+
+### 3. Local Official Data Export Analyzer (`Connections.csv` / `Shares.csv`)
+Load your own LinkedIn archive locally (zero uploads) to surface Founders, VPs, Managers, and Recruiters in your existing network:
+
+![Local Data Export Analyzer Preview](assets/preview_export_analyzer.png)
+
+---
+
 ## Core Workflows (Best-in-Class First)
 
 1. **Zero-Install `1080x1350` PDF Carousel Studio (Hero Tool):**
@@ -68,7 +87,7 @@ python linkedin_os.py format-text --text "**Short Hook** and *italic takeaway*"
 > **Note:** The table below is generated from `data/sample_outreach_crm.csv` using **fictional sample contacts** for demonstration. Real contact files (`data/outreach_crm.csv`) are gitignored by default.
 
 <!-- CRM_TABLE:START -->
-_Sample Follow-Up Ledger (`2026-12-11T16:36:08Z`) — **4 contacts** | **3 overdue follow-ups**_
+_Sample Follow-Up Ledger (`2026-12-11T16:51:25Z`) — **4 contacts** | **3 overdue follow-ups**_
 
 | ID | Name | Role & Company | Pillar | Stage | Follow-Up |
 |---|---|---|---|---|---|

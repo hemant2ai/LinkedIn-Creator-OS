@@ -60,6 +60,7 @@
   .panel.active { display: block; }
 
   .grid-2 { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 18px; align-items: start; }
+  .grid-2 > .card { min-width: 0; }
   .cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
   @media (max-width: 920px) { .grid-2 { grid-template-columns: 1fr; } }
 
@@ -227,7 +228,7 @@ Swipe the checklist below and keep your repo link in the first comment instead.
   <section id="tab-carousel" class="panel">
     <div class="grid-2">
       <div class="card">
-        <h2>Slide Script (`---` separates slides; Line 1 = Slide Title)</h2>
+        <h2>Slide Script (<code>---</code> separates slides; Line 1 = Slide Title)</h2>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
           <div>
             <label>Visual Theme</label>
@@ -360,8 +361,8 @@ github.com/hemant2ai/LinkedIn-Creator-OS</textarea>
       <div class="cards-3" style="margin-top:10px">
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px">
           <span class="tag tag-ok">Step 1</span>
-          <h3 style="font-size:0.95rem;margin:8px 0 4px">Draft &amp; Check Mobile Fold</h3>
-          <p style="font-size:0.82rem;color:var(--muted)">Paste a post in <strong>Tab 1 (Post Lab)</strong> using <code>**bold**</code> or <code>*italic*</code>. Check that Line 1 hooks readers inside the 140-char mobile preview, remove body URLs, and copy styled Unicode text.</p>
+          <h3 style="font-size:0.95rem;margin:8px 0 4px">Draft, Batch &amp; Check Mobile Fold</h3>
+          <p style="font-size:0.82rem;color:var(--muted)">Paste a post in <strong>Tab 1 (Post Lab)</strong>, pick a Hook Pattern, check the approximate 140-char mobile preview, and save batches (<code>Idea → Draft → Ready</code>) in the Local Draft Vault.</p>
         </div>
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px">
           <span class="tag tag-ok">Step 2</span>
@@ -396,7 +397,7 @@ github.com/hemant2ai/LinkedIn-Creator-OS</textarea>
         </div>
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px">
           <span class="tag tag-ok">Creators &amp; Writers</span>
-          <h3 style="font-size:0.95rem;margin:8px 0 4px">Audit Past Posts (`Shares.csv`)</h3>
+          <h3 style="font-size:0.95rem;margin:8px 0 4px">Audit Past Posts (<code>Shares.csv</code>)</h3>
           <p style="font-size:0.82rem;color:var(--muted)">Run <code>python linkedin_os.py analyze-export</code> locally on your LinkedIn export ZIP to catch hidden AI-slop habits and body-link penalties.</p>
         </div>
         <div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:14px">

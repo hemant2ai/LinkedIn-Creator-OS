@@ -1,6 +1,6 @@
 # Beginner Tutorial & Real-World Use Cases (`LinkedIn-Creator-OS`)
 
-Welcome! This step-by-step guide shows how to go from **zero setup** to publishing high-retention LinkedIn posts, crisp `1080x1350` PDF carousels, and targeted job-search outreach—with **zero ban risk**.
+Welcome! This step-by-step guide shows how to go from **zero setup** to creating `1080x1350` PDF carousels, pre-flighting post drafts with local batching, and auditing your own official LinkedIn data export—without scraping, cookies, or browser automation.
 
 ---
 
@@ -10,18 +10,23 @@ Welcome! This step-by-step guide shows how to go from **zero setup** to publishi
 - **Online:** Open your live GitHub Pages URL (`https://hemant2ai.github.io/LinkedIn-Creator-OS/`).
 - **Offline on Windows:** Double-click `start_studio.bat` (or run `python -m http.server 8010`).
 
-### Step 2: Fix Your Hook & Strip AI Slop (`Tab 1: Post Lab`)
-1. Paste your draft post using simple Markdown (`**bold**`, `*italic*`, `- bullets`).
-2. Look at the **Mobile Fold Preview (`~140 chars`)** on the right—make sure the sharpest takeaway appears *before* `...see more`.
-3. Resolve any warnings in the **Dwell-Time & Anti-Slop Score**:
-   - Delete cliché AI phrases (`"in today's fast-paced world"`, `"delve into"`, `"game-changer"`).
-   - Remove external URLs from the post body (put links inside your **first comment** or add later via Edit).
-   - Click **Copy Styled Unicode Post** and paste directly into LinkedIn.
+### Step 2: Check Your Hook, Batch Drafts & Lint Clichés (`Tab 1: Post Lab`)
+1. Paste your draft post using simple Markdown (`**bold**`, `*italic*`, `- bullets`), or pick a starting structure from **Try a Hook Pattern...** -> **Use Hook**.
+2. Look at the **Mobile Fold Preview (`~140 chars`)** on the right—make sure the sharpest takeaway appears *before* `...see more` (exact cutoff varies by device and font).
+3. Review the **Pre-Flight Lint Check (Heuristic)**:
+   - Replace cliché AI phrases (`"in today's fast-paced world"`, `"delve into"`, `"game-changer"`).
+   - Move external URLs out of the post body if you want readers to finish reading before clicking away.
+   - Click **Copy Styled Unicode Post** (use Unicode bold/italics sparingly on short hooks only, since screen readers and LinkedIn search handle them inconsistently).
+4. **Save to the Local Draft Vault:** Give your draft a title, choose `Idea` / `Draft` / `Ready` + target date, and click **Save to Vault**. Everything stays in browser `localStorage`, with **Export JSON / Import JSON** backups.
+
+![Post Lab, Mobile Fold Preview, and Local Draft Vault](assets/preview_post_lab.png)
 
 ### Step 3: Export a `1080x1350` PDF Carousel (`Tab 2: Carousel Studio`)
 1. Separate slides with `---` on its own line. Line 1 of each block is the bold Slide Title.
 2. Pick a theme (`Midnight`, `Editorial`, `Executive`, or `Obsidian`) and type your handle in the footer.
 3. Click **Download 1080x1350 PDF Carousel** -> attach that `.pdf` on LinkedIn via **Add a Document**.
+
+![1080x1350 PDF Carousel Studio](assets/preview_carousel_studio.png)
 
 ### Step 4: Match Your Profile to Target Jobs (`Tab 3: Profile SEO`)
 1. Paste your Headline + About summary and any target Job Description.
@@ -31,6 +36,8 @@ Welcome! This step-by-step guide shows how to go from **zero setup** to publishi
 1. On LinkedIn, go to **Settings & Privacy -> Data Privacy -> Get a copy of your data** and download **Connections** (and **Shares**).
 2. Upload `Connections.csv` into Tab 4 (processed 100% inside your browser; files never leave your computer).
 3. Filter out the **Founders, VPs, Managers, and Recruiters** you already connected with years ago.
+
+![Local LinkedIn Data Export Analyzer](assets/preview_export_analyzer.png)
 
 ---
 
