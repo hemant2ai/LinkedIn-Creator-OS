@@ -1,6 +1,6 @@
 # LinkedIn Creator OS — Local-First Carousel, Export & Pre-Flight Toolkit
 
-![LinkedIn Creator OS Architecture](assets/creator_os_blueprint.svg)
+![LinkedIn Creator OS Architecture](assets/creator_os_blueprint_v2.svg)
 
 **[Launch Live Web Studio (GitHub Pages)](https://hemant2ai.github.io/LinkedIn-Creator-OS/)** · No account · No `npm` · No `pip install`
 
