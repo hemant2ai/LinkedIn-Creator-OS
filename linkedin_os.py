@@ -107,6 +107,99 @@ def markdown_to_linkedin_unicode(text: str) -> str:
     return joined
 
 
+ABSTRACT_OPENER_TERMS = (
+    "journey",
+    "landscape",
+    "innovation",
+    "ecosystem",
+    "paradigm",
+    "synergy",
+    "future of",
+    "thought leadership",
+)
+CLAIM_VERBS_RE = re.compile(
+    r"\b(reduced|cut|migrated|shipped|built|broke|failed|replaced|fixed|benchmarked|tested|dropped|saved|grew|audited|removed)\b",
+    re.I,
+)
+PIVOT_RE = re.compile(
+    r"\b(but|however|instead|except|the problem|the catch|what broke|turned out|until)\b",
+    re.I,
+)
+
+
+def _compute_signal_dimensions(
+    clean: str,
+    lines: list[str],
+    ai_slop_hits: list[str],
+    has_body_link: bool,
+) -> tuple[dict[str, int], dict[str, str]]:
+    """Score Entry Velocity, Dwell Potential, and Save Trigger with one rewrite tip per weak dimension."""
+    opener = clean[:140]
+    opener_lower = opener.lower()
+    avg_line_len = sum(len(l) for l in lines) / max(1, len(lines))
+
+    # 1. Entry Velocity (first 140 chars)
+    entry = 50
+    if lines and len(lines[0]) <= 110:
+        entry += 15
+    else:
+        entry -= 10
+    if re.search(r"\b\d+[%xXkKmM$]?\b", opener):
+        entry += 20
+    if CLAIM_VERBS_RE.search(opener):
+        entry += 15
+    abstract_hits = [t for t in ABSTRACT_OPENER_TERMS if t in opener_lower]
+    if abstract_hits:
+        entry -= min(25, 15 * len(abstract_hits))
+    if ai_slop_hits:
+        entry -= min(20, 10 * len(ai_slop_hits))
+    entry = max(0, min(100, entry))
+
+    # 2. Dwell Potential (scanability, narrative pivot, concrete example)
+    dwell = 50
+    if len(lines) >= 3 and avg_line_len <= 95:
+        dwell += 20
+    elif avg_line_len > 140:
+        dwell -= 20
+    if PIVOT_RE.search(clean):
+        dwell += 15
+    if "`" in clean or re.search(r"\b(for example|e\.g\.|benchmark|latency|p99)\b", clean, re.I):
+        dwell += 15
+    dwell = max(0, min(100, dwell))
+
+    # 3. Save Trigger (stealable checklist, snippet, structured steps)
+    save = 35
+    list_lines = sum(1 for ln in lines if re.match(r"^([-*•]|\d+[.)])\s+", ln))
+    if list_lines >= 2:
+        save += 25
+    if re.search(r"`[^`]+`", clean):
+        save += 20
+    if "→" in clean or "->" in clean or re.search(r"\b(checklist|framework|template|step\s*\d|playbook)\b", clean, re.I):
+        save += 20
+    if has_body_link:
+        save -= 15
+    save = max(0, min(100, save))
+
+    rewrites: dict[str, str] = {}
+    if entry < 75:
+        rewrites["entry_velocity"] = (
+            "Lead your first 140 chars with a falsifiable claim, concrete number, or action verb "
+            "(e.g., 'We cut p99 latency from 420ms to 90ms') instead of abstract framing."
+        )
+    if dwell < 75:
+        rewrites["dwell_potential"] = (
+            "Split dense paragraphs into 1–2 line blocks, add a contrast pivot ('but the catch was...'), "
+            "or include a concrete example/code snippet."
+        )
+    if save < 75:
+        rewrites["save_trigger"] = (
+            "Add at least one reusable artifact—a 3-step checklist, numbered framework, backticked command, "
+            "or 'Before -> After' takeaway—so readers bookmark the post."
+        )
+
+    return {"entry_velocity": entry, "dwell_potential": dwell, "save_trigger": save}, rewrites
+
+
 def score_post(text: str) -> dict[str, Any]:
     """Audit a LinkedIn draft for above-the-fold clarity, AI slop, link penalties, and dwell-time structure."""
     clean = text.strip()
@@ -137,6 +230,8 @@ def score_post(text: str) -> dict[str, Any]:
             "engagement_bait_hits": [],
             "hashtag_count": 0,
             "has_body_link": False,
+            "dimensions": {"entry_velocity": 0, "dwell_potential": 0, "save_trigger": 0},
+            "rewrites": {"entry_velocity": "Write a hook draft first."},
             "suggestions": ["Write a hook draft first."],
         }
 
@@ -174,11 +269,14 @@ def score_post(text: str) -> dict[str, Any]:
         suggestions.append(f"Reduce hashtags from {len(hashtags)} to 3–4 niche tags.")
 
     score = max(0, min(100, score))
+    dimensions, rewrites = _compute_signal_dimensions(clean, lines, ai_slop_hits, has_body_link)
     if not suggestions:
         suggestions.append("Strong human hook, crisp spacing, zero AI slop detected. Ready to publish!")
 
     return {
         "score": score,
+        "dimensions": dimensions,
+        "rewrites": rewrites,
         "char_count": len(clean),
         "line_count": len(lines),
         "avg_line_length": avg_line_len,

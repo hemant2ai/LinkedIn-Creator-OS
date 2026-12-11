@@ -173,6 +173,7 @@ Swipe the checklist below and keep your repo link in the first comment instead.
               <div id="p-badges" style="margin-top:4px"></div>
             </div>
           </div>
+          <div id="p-signal-bars" style="margin:10px 0 12px;display:grid;gap:8px"></div>
           <div id="p-tips" style="font-size:0.84rem;color:var(--muted)"></div>
         </div>
       </div>
@@ -484,6 +485,40 @@ function updatePostLab() {
     hasLink ? `<span class="tag tag-warn">Body URL Penalty</span>` : `<span class="tag tag-ok">Clean Body (No Link)</span>`,
     hasBait ? `<span class="tag tag-bad">Engagement Bait</span>` : `<span class="tag tag-ok">Natural CTA</span>`,
   ].join(" ");
+
+  // 3-Bar Structural Signal Diagnostic (Entry Velocity, Dwell Potential, Save Trigger)
+  const opener = raw.trim().slice(0, 140);
+  const openerLower = opener.toLowerCase();
+  const avgLen = raw.trim().length / Math.max(1, lines.length);
+  const hasClaimVerb = /\b(reduced|cut|migrated|shipped|built|broke|failed|replaced|fixed|benchmarked|tested|dropped|saved|grew|audited|removed)\b/i.test(opener);
+  const abstractHits = ["journey","landscape","innovation","ecosystem","paradigm","synergy","future of","thought leadership"].filter(t => openerLower.includes(t));
+  let entryVel = 50 + (lines[0] && lines[0].length <= 110 ? 15 : -10) + (/\b\d+[%xXkKmM$]?\b/.test(opener) ? 20 : 0) + (hasClaimVerb ? 15 : 0) - Math.min(25, abstractHits.length * 15) - Math.min(20, slopHits.length * 10);
+  entryVel = Math.max(0, Math.min(100, entryVel));
+
+  const hasPivot = /\b(but|however|instead|except|the problem|the catch|what broke|turned out|until)\b/i.test(raw);
+  const hasExample = raw.includes("`") || /\b(for example|e\.g\.|benchmark|latency|p99)\b/i.test(raw);
+  let dwellPot = 50 + (lines.length >= 3 && avgLen <= 95 ? 20 : (avgLen > 140 ? -20 : 0)) + (hasPivot ? 15 : 0) + (hasExample ? 15 : 0);
+  dwellPot = Math.max(0, Math.min(100, dwellPot));
+
+  const listCount = lines.filter(l => /^([-*•]|\d+[.)])\s+/.test(l)).length;
+  const hasStructured = raw.includes("→") || raw.includes("->") || /\b(checklist|framework|template|step\s*\d|playbook)\b/i.test(raw);
+  let saveTrig = 35 + (listCount >= 2 ? 25 : 0) + (/`[^`]+`/.test(raw) ? 20 : 0) + (hasStructured ? 20 : 0) - (hasLink ? 15 : 0);
+  saveTrig = Math.max(0, Math.min(100, saveTrig));
+
+  const dims = [
+    { label: "Entry Velocity (First 140 chars)", val: entryVel, tip: entryVel < 75 ? "Lead with a concrete number or claim verb ('We cut p99 latency from 420ms to 90ms') instead of abstract framing." : "" },
+    { label: "Dwell Potential (Scanability & Pivot)", val: dwellPot, tip: dwellPot < 75 ? "Break dense paragraphs into 1–2 line blocks, add a 'but/however' pivot, or include a concrete example." : "" },
+    { label: "Save Trigger (Reusable Artifact)", val: saveTrig, tip: saveTrig < 75 ? "Add a checklist, numbered framework, backticked command, or 'Before → After' takeaway readers can bookmark." : "" },
+  ];
+  document.getElementById("p-signal-bars").innerHTML = dims.map(d => {
+    const color = d.val >= 75 ? "#22c55e" : (d.val >= 50 ? "#f59e0b" : "#ef4444");
+    return `<div style="background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px">
+      <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:5px"><span>${d.label}</span><strong style="color:${color}">${d.val}/100</strong></div>
+      <div style="height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden"><div style="width:${d.val}%;height:100%;background:${color}"></div></div>
+      ${d.tip ? `<div style="font-size:0.74rem;color:var(--muted);margin-top:5px">↳ ${d.tip}</div>` : ""}
+    </div>`;
+  }).join("");
+
   document.getElementById("p-tips").innerHTML = (tips.length ? tips : ["Clean structure, zero AI slop, strong mobile fold!"]).map(t => `• ${t}`).join("<br>");
 }
 

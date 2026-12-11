@@ -33,7 +33,8 @@ Load your own LinkedIn archive locally (zero uploads) to surface Founders, VPs, 
    - Converts Markdown slides (`---` separated) into multi-page 4:5 portrait PDFs directly in your browser ([`index.html`](index.html)) or via Python CLI (`linkedin_os.py make-carousel`), with no server or upload required.
 2. **Local Official Data Export Analyzer (`analyze-export`):**
    - Parses your own LinkedIn `Connections.csv`, `Shares.csv`, or `.zip` export **offline** (zero network calls) to surface forgotten **Founders, VPs, Managers, and Recruiters** and review past post patterns.
-3. **Post Pre-Flight Linter & Fold Preview (`audit-post`):**
+3. **Post Pre-Flight Linter, 3-Bar Signal Diagnostic & Fold Preview (`audit-post`):**
+   - Scores **Entry Velocity** (concrete numbers/claims in first 140 chars), **Dwell Potential** (scanability, narrative pivots, examples), and **Save Trigger** (checklists, commands, `→` takeaways) with targeted rewrite tips.
    - Previews approximate mobile (`~140 chars`) and desktop (`~210 chars`) `...see more` cutoffs, flags common AI-cliché phrases and body links, and converts Markdown to Unicode bold/italics.
    - *Accessibility note:* Screen readers and LinkedIn text search handle Unicode mathematical bold/italic characters inconsistently—use them sparingly (e.g., short hooks only) and pair PDF carousels with a clear text summary.
 4. **Profile & JD Keyword Checklist (`audit-profile`):**
@@ -87,7 +88,7 @@ python linkedin_os.py format-text --text "**Short Hook** and *italic takeaway*"
 > **Note:** The table below is generated from `data/sample_outreach_crm.csv` using **fictional sample contacts** for demonstration. Real contact files (`data/outreach_crm.csv`) are gitignored by default.
 
 <!-- CRM_TABLE:START -->
-_Sample Follow-Up Ledger (`2026-12-11T16:51:25Z`) — **4 contacts** | **3 overdue follow-ups**_
+_Sample Follow-Up Ledger (`2026-12-11T16:59:14Z`) — **4 contacts** | **3 overdue follow-ups**_
 
 | ID | Name | Role & Company | Pillar | Stage | Follow-Up |
 |---|---|---|---|---|---|

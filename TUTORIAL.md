@@ -13,7 +13,10 @@ Welcome! This step-by-step guide shows how to go from **zero setup** to creating
 ### Step 2: Check Your Hook, Batch Drafts & Lint Clichés (`Tab 1: Post Lab`)
 1. Paste your draft post using simple Markdown (`**bold**`, `*italic*`, `- bullets`), or pick a starting structure from **Try a Hook Pattern...** -> **Use Hook**.
 2. Look at the **Mobile Fold Preview (`~140 chars`)** on the right—make sure the sharpest takeaway appears *before* `...see more` (exact cutoff varies by device and font).
-3. Review the **Pre-Flight Lint Check (Heuristic)**:
+3. Review the **3-Bar Signal Diagnostic & Pre-Flight Lint Check (Heuristic)**:
+   - **Entry Velocity:** Lead the first 140 chars with a concrete number or claim verb instead of abstract framing.
+   - **Dwell Potential:** Keep paragraphs short, include a concrete example, and add a narrative pivot (`but`, `however`).
+   - **Save Trigger:** Include at least one reusable artifact (checklist, numbered steps, or backticked command).
    - Replace cliché AI phrases (`"in today's fast-paced world"`, `"delve into"`, `"game-changer"`).
    - Move external URLs out of the post body if you want readers to finish reading before clicking away.
    - Click **Copy Styled Unicode Post** (use Unicode bold/italics sparingly on short hooks only, since screen readers and LinkedIn search handle them inconsistently).

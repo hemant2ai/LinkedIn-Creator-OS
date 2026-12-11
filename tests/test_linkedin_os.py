@@ -99,6 +99,31 @@ class TestLinkedInCreatorOS(unittest.TestCase):
             self.assertEqual(insights["total_connections"], 1)
             self.assertEqual(insights["priority_warm_contacts"][0]["name"], "Priya Nair")
 
+    def test_signal_dimensions_distinguish_high_signal_vs_generic(self) -> None:
+        high_signal = (
+            "We migrated billing from REST to gRPC and cut p99 latency from 420ms to 90ms.\n\n"
+            "But the hard part was not the proto files — the catch was auth middleware.\n\n"
+            "Checklist before you switch:\n"
+            "- Benchmark `p99` baseline first\n"
+            "- Keep `jwt` verification outside the hot loop\n"
+            "- Step 3: roll out 10% -> 100% traffic\n"
+        )
+        hi = linkedin_os.score_post(high_signal)
+        self.assertGreaterEqual(hi["dimensions"]["entry_velocity"], 80)
+        self.assertGreaterEqual(hi["dimensions"]["dwell_potential"], 80)
+        self.assertGreaterEqual(hi["dimensions"]["save_trigger"], 80)
+        self.assertEqual(hi["rewrites"], {})
+
+        generic = (
+            "Our journey in the AI innovation landscape has been an exciting paradigm shift "
+            "as we think about the future of work and collaboration across teams everywhere."
+        )
+        lo = linkedin_os.score_post(generic)
+        self.assertLess(lo["dimensions"]["entry_velocity"], 60)
+        self.assertLess(lo["dimensions"]["save_trigger"], 60)
+        self.assertIn("entry_velocity", lo["rewrites"])
+        self.assertIn("save_trigger", lo["rewrites"])
+
 
 if __name__ == "__main__":
     unittest.main()
