@@ -55,7 +55,7 @@ STOPWORDS = {
 }
 
 CAROUSEL_THEMES = {
-    "midnight": {"bg": (0.04, 0.06, 0.12), "card": (0.09, 0.13, 0.22), "accent": (0.04, 0.40, 0.76), "text": (0.95, 0.97, 1.0), "muted": (0.62, 0.70, 0.82)},
+    "midnight": {"bg": (0.04, 0.06, 0.12), "card": (0.09, 0.13, 0.22), "accent": (0.22, 0.74, 0.97), "text": (0.98, 0.99, 1.0), "muted": (0.84, 0.89, 0.96)},
     "editorial": {"bg": (0.97, 0.96, 0.94), "card": (1.0, 1.0, 1.0), "accent": (0.07, 0.09, 0.15), "text": (0.09, 0.11, 0.16), "muted": (0.40, 0.44, 0.52)},
     "executive": {"bg": (0.05, 0.14, 0.27), "card": (0.08, 0.20, 0.36), "accent": (0.22, 0.74, 0.97), "text": (0.96, 0.98, 1.0), "muted": (0.72, 0.83, 0.94)},
     "obsidian": {"bg": (0.05, 0.05, 0.06), "card": (0.11, 0.11, 0.13), "accent": (0.96, 0.75, 0.14), "text": (0.98, 0.98, 0.99), "muted": (0.68, 0.68, 0.72)},
@@ -292,6 +292,19 @@ def score_post(text: str) -> dict[str, Any]:
 
 
 def _pdf_escape(text: str) -> str:
+    replacements = {
+        "\u2022": "|",
+        "\u2192": "->",
+        "\u2014": "--",
+        "\u2013": "-",
+        "\u2018": "'",
+        "\u2019": "'",
+        "\u201c": '"',
+        "\u201d": '"',
+        "\u2026": "...",
+    }
+    for k, v in replacements.items():
+        text = text.replace(k, v)
     ascii_safe = text.encode("latin-1", "replace").decode("latin-1")
     return ascii_safe.replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)")
 
@@ -347,12 +360,12 @@ def generate_carousel_pdf(
 
         y -= 18
         for raw_para in body.splitlines():
-            wrapped = textwrap.wrap(raw_para.strip(), width=44) if raw_para.strip() else [""]
+            wrapped = textwrap.wrap(raw_para.strip(), width=36) if raw_para.strip() else [""]
             for b_line in wrapped:
                 if y < 95:
                     break
-                cmds.append(f"BT /F1 15 Tf {mut_r:.3f} {mut_g:.3f} {mut_b:.3f} rg 52 {y} Td ({_pdf_escape(b_line)}) Tj ET")
-                y -= 22
+                cmds.append(f"BT /F1 18 Tf {mut_r:.3f} {mut_g:.3f} {mut_b:.3f} rg 52 {y} Td ({_pdf_escape(b_line)}) Tj ET")
+                y -= 26
 
         cmds.append(f"{acc_r:.3f} {acc_g:.3f} {acc_b:.3f} rg 52 74 {width - 104} 1 re f")
         cmds.append(f"BT /F2 11 Tf {mut_r:.3f} {mut_g:.3f} {mut_b:.3f} rg 52 52 Td ({_pdf_escape(author)}) Tj ET")

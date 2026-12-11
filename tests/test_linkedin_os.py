@@ -44,11 +44,12 @@ class TestLinkedInCreatorOS(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory() as tmp:
             out_pdf = Path(tmp) / "test_carousel.pdf"
-            linkedin_os.generate_carousel_pdf(slides, out_pdf, theme_name="executive", author="@hemant2ai")
+            linkedin_os.generate_carousel_pdf(slides, out_pdf, theme_name="executive", author="@hemant2ai • Repo → v2")
             raw = out_pdf.read_bytes()
             self.assertTrue(raw.startswith(b"%PDF-1.4"))
             self.assertIn(b"/MediaBox [0 0 540 675]", raw)
             self.assertIn(b"/Count 3", raw)
+            self.assertIn(b"@hemant2ai | Repo -> v2", raw)
             self.assertIn(b"%%EOF", raw)
 
     def test_profile_jd_keyword_audit(self) -> None:
