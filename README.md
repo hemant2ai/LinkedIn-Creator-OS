@@ -88,7 +88,7 @@ python linkedin_os.py format-text --text "**Short Hook** and *italic takeaway*"
 > **Note:** The table below is generated from `data/sample_outreach_crm.csv` using **fictional sample contacts** for demonstration. Real contact files (`data/outreach_crm.csv`) are gitignored by default.
 
 <!-- CRM_TABLE:START -->
-_Sample Follow-Up Ledger (`2026-12-11T16:59:25Z`) — **4 contacts** | **3 overdue follow-ups**_
+_Sample Follow-Up Ledger (`2026-12-11T17:57:13Z`) — **4 contacts** | **3 overdue follow-ups**_
 
 | ID | Name | Role & Company | Pillar | Stage | Follow-Up |
 |---|---|---|---|---|---|
