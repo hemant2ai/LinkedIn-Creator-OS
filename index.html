@@ -318,13 +318,43 @@ github.com/hemant2ai/LinkedIn-Creator-OS</textarea>
       <div class="cards-3">
         <div><label>Upload Connections.csv</label><input type="file" id="ex-conn-file" accept=".csv"></div>
         <div><label>Upload Shares.csv (Optional)</label><input type="file" id="ex-shares-file" accept=".csv"></div>
-        <div style="display:flex;align-items:flex-end"><button class="btn btn-primary" id="btn-load-demo-export">Load Sample LinkedIn Archive</button></div>
+        <div style="display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" id="btn-load-demo-export">Load Sample Archive</button>
+          <button class="btn" id="btn-save-snapshot">Save Snapshot</button>
+          <button class="btn" id="btn-download-snapshot">Download Snapshot JSON</button>
+          <label class="btn" style="margin:0;cursor:pointer">Restore / Merge JSON<input type="file" id="ex-snapshot-file" accept=".json" style="display:none"></label>
+        </div>
       </div>
+      <div id="ex-snapshot-status" style="margin-top:10px;font-size:0.78rem;color:var(--muted)"></div>
     </div>
 
     <div class="cards-3" id="ex-summary-cards"></div>
     <div class="card" style="margin-top:14px">
-      <h2>High-Priority Warm Network Contacts (Founders, VPs, Managers, Recruiters)</h2>
+      <h2>Top Companies in Your Network (Click to Filter)</h2>
+      <div id="ex-top-companies" style="display:flex;flex-wrap:wrap;gap:6px"><span style="font-size:0.8rem;color:var(--muted)">Upload Connections.csv or load the sample archive to map your top companies.</span></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin-bottom:0">Network Explorer &amp; Warm Referral Finder</h2>
+        <button class="btn" id="btn-export-filtered-conns" style="padding:7px 12px;font-size:0.8rem">Export Filtered CSV</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1.4fr 0.9fr 0.9fr;gap:8px;margin-bottom:12px">
+        <input id="ex-search" placeholder="Search name, company, or role...">
+        <select id="ex-tier-filter">
+          <option value="priority">Decision Makers &amp; Recruiters</option>
+          <option value="all">All Connections</option>
+          <option value="Founder / Executive">Founder / Executive</option>
+          <option value="VP / Director">VP / Director</option>
+          <option value="Recruiter / Talent">Recruiter / Talent</option>
+          <option value="Manager / Staff">Manager / Staff</option>
+          <option value="Builder / IC">Builder / IC</option>
+        </select>
+        <select id="ex-sort">
+          <option value="default">Sort: Default Order</option>
+          <option value="oldest">Sort: Oldest Connected (Dormant First)</option>
+          <option value="newest">Sort: Newest Connected</option>
+        </select>
+      </div>
       <div style="overflow-x:auto">
         <table>
           <thead><tr><th>Name</th><th>Position</th><th>Company</th><th>Tier</th><th>Connected On</th></tr></thead>
@@ -696,9 +726,9 @@ function runSeoAudit() {
   document.getElementById("s-recs").innerHTML = recs.map(r => `<li>${r}</li>`).join("");
 }
 
-// Private Data Export Parser (skips LinkedIn's top Notes rows cleanly)
+// Private Data Export Parser (skips LinkedIn's top Notes rows cleanly and strips UTF-8 BOM)
 function parseCsvSkipNotes(raw, requiredHeader) {
-  const lines = raw.split(/\r?\n/);
+  const lines = String(raw || "").replace(/^\uFEFF/, "").split(/\r?\n/);
   const idx = lines.findIndex((l, i) => i < 10 && l.toLowerCase().includes(requiredHeader.toLowerCase()));
   const slice = lines.slice(Math.max(0, idx)).filter(l => l.trim());
   if (slice.length < 2) return [];
@@ -731,32 +761,123 @@ function classifyTier(pos) {
   return "Builder / IC";
 }
 
-function renderExportInsights(conns, shares) {
-  const tiers = {};
-  const priority = [];
-  conns.forEach(c => {
-    const tier = classifyTier(c["Position"]);
-    tiers[tier] = (tiers[tier] || 0) + 1;
-    if (tier !== "Builder / IC") {
-      priority.push({
-        name: `${c["First Name"] || ""} ${c["Last Name"] || ""}`.trim(),
-        pos: c["Position"] || "",
-        comp: c["Company"] || "",
-        tier,
-        date: c["Connected On"] || "",
-      });
-    }
-  });
-  const topTiers = Object.entries(tiers).map(([k, v]) => `${k}: ${v}`).join(" • ");
-  document.getElementById("ex-summary-cards").innerHTML = `
-    <div class="card"><div class="small-sub">Connections Parsed</div><div class="score-num">${conns.length}</div></div>
-    <div class="card"><div class="small-sub">Decision Makers &amp; Recruiters</div><div class="score-num">${priority.length}</div><div style="font-size:0.75rem;color:var(--muted)">${topTiers}</div></div>
-    <div class="card"><div class="small-sub">Archived Posts Parsed</div><div class="score-num">${shares.length}</div></div>`;
+const SNAPSHOT_KEY = "li_network_snapshot_v1";
+let filteredExportRows = [];
 
-  document.getElementById("ex-contacts-body").innerHTML = priority.slice(0, 30).map(p =>
-    `<tr><td><strong>${p.name}</strong></td><td>${p.pos}</td><td>${p.comp}</td><td><span class="tag tag-ok">${p.tier}</span></td><td>${p.date}</td></tr>`
+function loadSavedSnapshot() {
+  try { return JSON.parse(localStorage.getItem(SNAPSHOT_KEY) || "[]"); } catch { return []; }
+}
+
+function mergeWithSnapshot(conns) {
+  const snap = loadSavedSnapshot();
+  if (!snap.length) return { merged: conns, enriched: 0 };
+  const byUrl = new Map();
+  const byName = new Map();
+  snap.forEach(s => {
+    const u = (s["URL"] || "").trim().toLowerCase();
+    const n = `${s["First Name"] || ""} ${s["Last Name"] || ""}`.trim().toLowerCase();
+    if (u) byUrl.set(u, s);
+    if (n) byName.set(n, s);
+  });
+  let enriched = 0;
+  const merged = conns.map(c => {
+    if ((c["Company"] || "").trim() && (c["Position"] || "").trim()) return c;
+    const u = (c["URL"] || "").trim().toLowerCase();
+    const n = `${c["First Name"] || ""} ${c["Last Name"] || ""}`.trim().toLowerCase();
+    const old = (u && byUrl.get(u)) || (n && byName.get(n));
+    if (!old) return c;
+    enriched++;
+    return {
+      ...c,
+      "Company": (c["Company"] || "").trim() || old["Company"] || "",
+      "Position": (c["Position"] || "").trim() || old["Position"] || "",
+      "Email Address": (c["Email Address"] || "").trim() || old["Email Address"] || "",
+    };
+  });
+  return { merged, enriched };
+}
+
+function renderFilteredContacts() {
+  const q = (document.getElementById("ex-search").value || "").trim().toLowerCase();
+  const tierFilter = document.getElementById("ex-tier-filter").value;
+  const sortMode = document.getElementById("ex-sort").value;
+
+  let rows = loadedConns.map(c => ({
+    name: `${c["First Name"] || ""} ${c["Last Name"] || ""}`.trim(),
+    pos: c["Position"] || "",
+    comp: c["Company"] || "",
+    tier: classifyTier(c["Position"]),
+    date: c["Connected On"] || "",
+    url: c["URL"] || "",
+    email: c["Email Address"] || "",
+  }));
+
+  if (tierFilter === "priority") rows = rows.filter(r => r.tier !== "Builder / IC");
+  else if (tierFilter !== "all") rows = rows.filter(r => r.tier === tierFilter);
+
+  if (q) {
+    rows = rows.filter(r => `${r.name} ${r.pos} ${r.comp} ${r.tier}`.toLowerCase().includes(q));
+  }
+
+  if (sortMode === "oldest" || sortMode === "newest") {
+    rows.sort((a, b) => {
+      const ta = Date.parse(a.date) || 0;
+      const tb = Date.parse(b.date) || 0;
+      return sortMode === "oldest" ? ta - tb : tb - ta;
+    });
+  }
+
+  filteredExportRows = rows;
+  const tbody = document.getElementById("ex-contacts-body");
+  if (!rows.length) {
+    tbody.innerHTML = `<tr><td colspan="5" style="color:var(--muted)">No matching connections found. Try clearing the search or switching the tier filter to "All Connections".</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = rows.slice(0, 100).map(p =>
+    `<tr><td><strong>${escHtml(p.name)}</strong></td><td>${escHtml(p.pos || "—")}</td><td>${escHtml(p.comp || "—")}</td><td><span class="tag tag-ok">${escHtml(p.tier)}</span></td><td>${escHtml(p.date)}</td></tr>`
   ).join("");
 }
+
+function renderExportInsights(conns, shares) {
+  const { merged, enriched } = mergeWithSnapshot(conns);
+  loadedConns = merged;
+
+  const tiers = {};
+  const compCounts = {};
+  let priorityCount = 0;
+  merged.forEach(c => {
+    const tier = classifyTier(c["Position"]);
+    tiers[tier] = (tiers[tier] || 0) + 1;
+    if (tier !== "Builder / IC") priorityCount++;
+    const comp = (c["Company"] || "").trim();
+    if (comp) compCounts[comp] = (compCounts[comp] || 0) + 1;
+  });
+
+  const topTiers = Object.entries(tiers).map(([k, v]) => `${k}: ${v}`).join(" • ");
+  document.getElementById("ex-summary-cards").innerHTML = `
+    <div class="card"><div class="small-sub">Connections Parsed</div><div class="score-num">${merged.length}</div></div>
+    <div class="card"><div class="small-sub">Decision Makers &amp; Recruiters</div><div class="score-num">${priorityCount}</div><div style="font-size:0.75rem;color:var(--muted)">${topTiers}</div></div>
+    <div class="card"><div class="small-sub">Archived Posts Parsed</div><div class="score-num">${shares.length}</div></div>`;
+
+  const topComps = Object.entries(compCounts).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  document.getElementById("ex-top-companies").innerHTML = topComps.length
+    ? topComps.map(([comp, n]) => `<button class="btn" style="padding:5px 10px;font-size:0.78rem" onclick="filterByCompany('${escHtml(comp)}')">${escHtml(comp)} (${n})</button>`).join("")
+    : `<span style="font-size:0.8rem;color:var(--muted)">No company fields detected (post-Dec 20 export? Restore a saved pre-Dec 20 Snapshot JSON to enrich).</span>`;
+
+  const snap = loadSavedSnapshot();
+  const statusParts = [];
+  if (snap.length) statusParts.push(`Saved browser snapshot: ${snap.length} connections`);
+  if (enriched) statusParts.push(`Enriched ${enriched} rows from saved pre-Dec 20 snapshot`);
+  document.getElementById("ex-snapshot-status").textContent = statusParts.join(" • ");
+
+  renderFilteredContacts();
+}
+
+window.filterByCompany = comp => {
+  document.getElementById("ex-search").value = comp;
+  document.getElementById("ex-tier-filter").value = "all";
+  renderFilteredContacts();
+};
 
 // Events & Init
 document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -816,6 +937,49 @@ document.getElementById("btn-load-demo-export").onclick = async () => {
   loadedConns = parseCsvSkipNotes(cTxt, "First Name");
   loadedShares = parseCsvSkipNotes(sTxt, "ShareCommentary");
   renderExportInsights(loadedConns, loadedShares);
+};
+
+["ex-search", "ex-tier-filter", "ex-sort"].forEach(id => {
+  const el = document.getElementById(id);
+  el.oninput = renderFilteredContacts;
+  el.onchange = renderFilteredContacts;
+});
+
+document.getElementById("btn-save-snapshot").onclick = () => {
+  if (!loadedConns.length) return;
+  localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(loadedConns));
+  document.getElementById("ex-snapshot-status").textContent = `Saved pre-Dec 20 snapshot locally: ${loadedConns.length} connections.`;
+};
+
+document.getElementById("btn-download-snapshot").onclick = () => {
+  const data = loadedConns.length ? loadedConns : loadSavedSnapshot();
+  if (!data.length) return;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+  a.download = "linkedin_network_snapshot.json";
+  a.click();
+};
+
+document.getElementById("ex-snapshot-file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const snap = JSON.parse(await f.text());
+    if (Array.isArray(snap)) {
+      localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snap));
+      if (!loadedConns.length) loadedConns = snap;
+      renderExportInsights(loadedConns, loadedShares);
+    }
+  } catch {}
+};
+
+document.getElementById("btn-export-filtered-conns").onclick = () => {
+  if (!filteredExportRows.length) return;
+  const cols = ["name", "pos", "comp", "tier", "date", "url", "email"];
+  const csv = [cols.join(","), ...filteredExportRows.map(r => cols.map(k => `"${String(r[k] ?? "").replace(/"/g, '""')}"`).join(","))].join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+  a.download = "filtered_connections.csv";
+  a.click();
 };
 
 let crmList = [];
